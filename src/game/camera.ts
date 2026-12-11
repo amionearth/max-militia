@@ -18,12 +18,20 @@ export class ThirdPersonCamera {
   private readonly dir = new THREE.Vector3()
   private shake = 0
   private appliedFov = CONFIG.camera.fov
+  private fieldOfView = CONFIG.camera.fov
   private initialised = false
 
   constructor(private readonly world: CollisionWorld) {}
 
   addShake(amount: number): void {
     this.shake = Math.min(0.5, this.shake + amount)
+  }
+
+  setFieldOfView(value: number): void {
+    this.fieldOfView = THREE.MathUtils.clamp(value, 65, 110)
+    this.camera.fov = this.fieldOfView
+    this.appliedFov = this.fieldOfView
+    this.camera.updateProjectionMatrix()
   }
 
   /** Snap to the target without smoothing (spawn / respawn). */
@@ -72,9 +80,9 @@ export class ThirdPersonCamera {
 
     this.camera.position.copy(position)
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ')
-    if (this.appliedFov !== cfg.fov) {
-      this.appliedFov = cfg.fov
-      this.camera.fov = cfg.fov
+    if (this.appliedFov !== this.fieldOfView) {
+      this.appliedFov = this.fieldOfView
+      this.camera.fov = this.fieldOfView
       this.camera.updateProjectionMatrix()
     }
   }

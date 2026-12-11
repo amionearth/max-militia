@@ -11,6 +11,8 @@ import { findWeapon } from '../shared/weapons'
 import { LocalSession, RemoteSession, type PlayerView, type ScoreRow, type Session } from '../net/session'
 import type { RoomClient } from '../net/room'
 import { Avatar, TEAM_COLORS } from './avatar'
+import type { CostumeManifest, WeaponManifest } from './avatar'
+import { AssetLibrary } from './assets/library'
 import { ThirdPersonCamera } from './camera'
 import { CONFIG } from './config'
 import { DummyView } from './dummy'
@@ -52,11 +54,10 @@ export type GameHooks = {
 
 const SPARK_WORLD = new THREE.Color('#ffc46b')
 const SPARK_BODY = new THREE.Color('#ff4d6d')
-const SMOKE = new THREE.Color('#5a4a8a')
-const TEAM_HEX = ['#ff6b86', '#6aa8ff']
+const SMOKE = new THREE.Color('#a49376')
+const TEAM_HEX = ['#c95f49', '#4c7f9c']
 
 type Rig = { avatar: Avatar; thrust: number; sig: string; dead: boolean; cosSig: string }
-
 export class Game {
   mode: Mode = 'attract'
   reducedMotion = false
@@ -65,13 +66,19 @@ export class Game {
   private readonly cam: ThirdPersonCamera
   private readonly avatar: Avatar
   private readonly rigs = new Map<string, Rig>()
-  private readonly dummies: DummyView[] = ARENA.dummies.map(d => new DummyView(d))
+  private readonly dummies: DummyView[]
   private readonly sparks = new ParticleSystem(520, 0.14, -14)
   private readonly flames = new ParticleSystem(900, 0.42, 1.5)
   private readonly tracers = new Tracers(72)
   private readonly world: WorldFx
   private readonly locker = new THREE.Group()
-  private lockerYaw = 0.5
+  private readonly displayAvatar: Avatar
+  private readonly titleBackdrop = new THREE.Group()
+  private readonly titleEmbers: Array<{ mesh: THREE.Mesh; baseX: number; baseY: number; phase: number; rise: number }> = []
+  private readonly baseBackground: THREE.Scene['background']
+  private readonly baseFog: THREE.Scene['fog']
+  private lockerYaw = 0.12
+  private nextTitleBurst = 2.3
   private time = 0
   private thrustVisual = 0
   private deathReason = ''
@@ -91,32 +98,84 @@ export class Game {
     private readonly audio: Audio,
     private readonly hooks: GameHooks,
     cosmetics: Cosmetics,
+    private readonly assets: AssetLibrary,
+    private readonly costumeManifest: CostumeManifest,
+    private readonly weaponManifest: WeaponManifest,
   ) {
     this.ownCosmetics = cosmetics
-    this.arena = new Arena(renderer.shadowMapSize)
+    this.arena = new Arena(renderer.shadowMapSize, assets)
+    this.baseBackground = this.arena.scene.background?.clone?.() ?? this.arena.scene.background
+    this.baseFog = this.arena.scene.fog?.clone?.() ?? null
     this.cam = new ThirdPersonCamera(this.arena.world)
-    this.avatar = new Avatar(cosmetics, TEAM_COLORS[0])
-    this.world = new WorldFx(this.sparks)
+    this.avatar = new Avatar(assets, costumeManifest, weaponManifest, cosmetics, TEAM_COLORS[0])
+    this.displayAvatar = new Avatar(assets, costumeManifest, weaponManifest, cosmetics, TEAM_COLORS[0])
+    this.displayAvatar.root.scale.setScalar(1.35)
+    this.displayAvatar.selectWeapon('uzi')
+    this.dummies = ARENA.dummies.map(d => new DummyView(d, assets))
+    this.world = new WorldFx(this.sparks, assets, weaponManifest)
     this.arena.scene.add(this.sparks.points, this.flames.points, this.tracers.group, this.world.group, ...this.dummies.map(d => d.root))
     this.arena.scene.add(this.avatar.root)
+    this.arena.scene.add(this.displayAvatar.root)
     this.avatar.setVisible(false)
+    this.displayAvatar.root.visible = true
     for (const d of this.dummies) d.root.visible = false
     this.buildLocker()
+    this.buildTitleShowcase()
+    this.setTitleLook(true)
+    this.locker.visible = true
   }
 
   get camera(): THREE.PerspectiveCamera { return this.cam.camera }
   get online(): boolean { return this.session?.kind === 'online' }
+  setFieldOfView(value: number): void { this.cam.setFieldOfView(value) }
 
   // ---- modes ---------------------------------------------------------------------------------
   private buildLocker(): void {
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.9, 0.3, 28), new THREE.MeshStandardMaterial({ color: 0x20264a, roughness: 0.5, metalness: 0.5 }))
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.38, 8), new THREE.MeshStandardMaterial({ color: 0x80603c, roughness: 0.9, metalness: 0.01, flatShading: true }))
     base.position.y = -0.15
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.04, 6, 48), new THREE.MeshBasicMaterial({ color: 0x22e6ff }))
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.055, 6, 32), new THREE.MeshStandardMaterial({ color: 0xc49a62, roughness: 0.8, flatShading: true }))
     ring.rotation.x = Math.PI / 2
     this.locker.add(base, ring)
     this.locker.position.set(0, 90, -40)
     this.locker.visible = false
     this.arena.scene.add(this.locker)
+  }
+
+  /** Title staging intentionally uses the supplied V2 avatar without a procedural replacement backdrop. */
+  private buildTitleShowcase(): void {
+    this.titleBackdrop.name = 'title_backdrop'
+    this.titleBackdrop.position.copy(this.locker.position)
+    this.arena.scene.add(this.titleBackdrop)
+  }
+
+  private setTitleLook(active: boolean): void {
+    this.titleBackdrop.visible = active
+    for (const item of this.titleEmbers) item.mesh.visible = active
+    if (active) {
+      this.arena.scene.background = new THREE.Color('#aeb9a1')
+      this.arena.scene.fog = new THREE.Fog('#aeb9a1', 145, 250)
+    } else {
+      this.arena.scene.background = this.baseBackground?.clone?.() ?? this.baseBackground
+      this.arena.scene.fog = this.baseFog?.clone?.() ?? null
+    }
+  }
+
+  private updateTitleShowcase(fs: number): void {
+    const active = this.mode === 'attract' || this.mode === 'locker'
+    this.displayAvatar.root.visible = active
+    if (!active) return
+    const jet = 0.22 + 0.48 * (0.5 + 0.5 * Math.sin(this.time * 2.4))
+    this.displayAvatar.animate(fs, this.time, { speed: 0.03, grounded: false, thrust: jet, pitch: 0, weaponId: 'uzi' })
+    this.displayAvatar.root.position.set(this.locker.position.x + (this.mode === 'attract' ? 1.8 : 0), this.locker.position.y, this.locker.position.z)
+    if (this.time >= this.nextTitleBurst) {
+      this.nextTitleBurst = this.time + 1.8 + Math.random() * 1.8
+      this.displayAvatar.showMuzzleFlash()
+    }
+    for (const ember of this.titleEmbers) {
+      const phase = this.time * ember.rise + ember.phase
+      ember.mesh.position.x = this.locker.position.x + ember.baseX + Math.sin(phase) * 0.18
+      ember.mesh.position.y = this.locker.position.y + ember.baseY + (phase % (Math.PI * 2)) * 0.14
+    }
   }
 
   private setAvatarSource(): void {
@@ -128,12 +187,18 @@ export class Game {
   setCosmetics(c: Cosmetics): void {
     this.ownCosmetics = c
     this.avatar.setCosmetics(c)
+    this.displayAvatar.setCosmetics(c)
   }
 
   showTitle(): void {
     this.endSession()
     this.mode = 'attract'
-    this.locker.visible = false
+    this.locker.visible = true
+    this.avatar.setVisible(false)
+    this.displayAvatar.setCosmetics(this.ownCosmetics)
+    this.displayAvatar.root.position.copy(this.locker.position)
+    this.displayAvatar.root.visible = true
+    this.setTitleLook(true)
     this.hooks.death(false, '')
   }
 
@@ -144,9 +209,13 @@ export class Game {
     this.ownCosmetics = cosmetics
     this.avatar.setTeamColor(TEAM_COLORS[team] ?? TEAM_COLORS[0])
     this.avatar.setCosmetics(cosmetics)
-    this.avatar.setVisible(true)
-    this.avatar.root.position.copy(this.locker.position)
+    this.avatar.setVisible(false)
+    this.displayAvatar.setCosmetics(cosmetics)
+    this.displayAvatar.root.position.copy(this.locker.position)
+    this.displayAvatar.root.visible = true
     this.locker.visible = true
+    this.lockerYaw = 0.12
+    this.setTitleLook(true)
   }
 
   lockerDrag(dx: number): void { this.lockerYaw -= dx * 0.01 }
@@ -169,6 +238,8 @@ export class Game {
     this.ownName = name
     this.ownCosmetics = cosmetics
     this.locker.visible = false
+    this.displayAvatar.root.visible = false
+    this.setTitleLook(false)
     this.mode = 'playing'
     this.wasDead = false
     this.deathReason = ''
@@ -193,6 +264,7 @@ export class Game {
     this.world.syncClouds([], 0)
     this.world.syncPickups(ARENA.pickups.map(() => ''))
     this.avatar.setVisible(false)
+    this.displayAvatar.root.visible = false
     for (const d of this.dummies) d.root.visible = false
     this.audio.setJet(0)
     this.mode = 'attract'
@@ -286,6 +358,7 @@ export class Game {
     const s = this.session
     this.arena.update(this.time)
     this.updateLocalAndCamera(alpha, frameSeconds)
+    this.updateTitleShowcase(frameSeconds)
 
     if (s) {
       this.handleEvents(s)
@@ -308,17 +381,17 @@ export class Game {
   private updateLocalAndCamera(alpha: number, fs: number): void {
     const s = this.session
     const cam = this.cam.camera
-    if (this.mode === 'locker') {
-      this.lockerYaw += fs * 0.25
+    if (this.mode === 'locker' || this.mode === 'attract') {
       const c = this.locker.position
-      cam.position.set(c.x + Math.sin(this.lockerYaw) * 4.3, c.y + 1.7, c.z + Math.cos(this.lockerYaw) * 4.3)
-      cam.lookAt(c.x, c.y + 1.15, c.z)
-      this.avatar.root.position.copy(c)
-      this.avatar.root.rotation.y = 0
-      this.avatar.animate(fs, this.time, { speed: 0, grounded: true, thrust: 0, pitch: 0, weaponId: 'uzi' })
+      const yaw = this.mode === 'locker' ? this.lockerYaw : Math.sin(this.time * 0.12) * 0.1
+      this.displayAvatar.root.position.copy(c)
+      this.displayAvatar.root.rotation.y = yaw
+      if (this.mode === 'locker') cam.position.set(c.x + Math.sin(this.lockerYaw) * 4.8, c.y + 1.5, c.z + Math.cos(this.lockerYaw) * 4.8)
+      else cam.position.set(c.x + 1.25 + Math.sin(this.time * 0.08) * 0.14, c.y + 1.48, c.z + 5.6)
+      cam.lookAt(c.x, c.y + 0.9, c.z)
       return
     }
-    if (!s || this.mode === 'attract' || this.mode === 'results') {
+    if (!s || this.mode === 'results') {
       const t = this.time * 0.07 + 0.6
       cam.position.set(Math.sin(t) * 46, 15 + Math.sin(this.time * 0.25) * 2, Math.cos(t) * 30)
       cam.lookAt(0, 7, 0)
@@ -415,7 +488,7 @@ export class Game {
       let rig = this.rigs.get(v.id)
       const cosSig = JSON.stringify(v.cosmetics)
       if (!rig) {
-        const avatar = new Avatar(v.cosmetics, TEAM_COLORS[v.team] ?? TEAM_COLORS[1])
+        const avatar = new Avatar(this.assets, this.costumeManifest, this.weaponManifest, v.cosmetics, TEAM_COLORS[v.team] ?? TEAM_COLORS[1])
         this.arena.scene.add(avatar.root)
         rig = { avatar, thrust: 0, sig: '', dead: v.dead, cosSig }
         this.rigs.set(v.id, rig)

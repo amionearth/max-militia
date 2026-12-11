@@ -1,0 +1,15 @@
+{
+  "name": "Outpost", "visual": "MAX_MILITIA_MAP_OUTPOST/model/outpost_map.glb", "gameplayData": "MAX_MILITIA_MAP_OUTPOST/data/outpost_map_data.json",
+  "units": "metres", "up": "Y", "sameOriginAsGameplayData": true,
+  "glbNodePrefixes": {
+    "land_*": "terrain pieces (24). Visual only. Cast and receive shadows.",
+    "structure_ConcreteBunker": "enterable bunker. Visual only.",
+    "structure_WoodenFort": "enterable log fort. Visual only.",
+    "baked_grass_spikes, baked_cliff_rocks, baked_pebbles, baked_bushes": "decoration. No collision. Can be hidden on Low quality.",
+    "pond_upper, pool_low": "water surfaces (transparent). Use waterVolumes from the JSON for gameplay."
+  },
+  "collision": "NOT in the GLB. Use outpost_map_data.json -> colliders (axis-aligned boxes {min,max,tag}). They are slightly smaller than the visible rock on purpose. Convert them to the game's solid-box schema with a script, do not generate collision from the mesh.",
+  "spawnsAndPickups": "outpost_map_data.json -> spawns (team blue/red/any) and pickups (anchor points). Use them as anchor points, add more if needed.",
+  "bounds": "outpost_map_data.json -> bounds, killY",
+  "rule": "Do not rebuild, re-model, simplify or replace this map. Load the GLB."
+}

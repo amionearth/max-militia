@@ -5,6 +5,7 @@ import { GameLoop } from './engine/loop'
 import type { Game } from './game/game'
 import { RoomClient } from './net/room'
 import { Ui } from './ui/ui'
+import type { Renderer } from './engine/renderer'
 
 async function boot(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>('#game')!
@@ -13,6 +14,7 @@ async function boot(): Promise<void> {
   const room = new RoomClient()
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
   let game: Game | undefined
+  let renderer: Renderer | undefined
   let lockLostAt = 0
   let leaving = false
   let boardTick = 0
@@ -67,6 +69,7 @@ async function boot(): Promise<void> {
   }
 
   const ui = new Ui({
+    unlockAudio: () => audio.unlock(),
     practice: startPractice,
     audio: (volume, muted) => audio.setVolume(volume, muted),
     create: () => connect(room.create(ui.profile.name, ui.profile.cosmetics)),
@@ -82,6 +85,13 @@ async function boot(): Promise<void> {
     lockerChange: c => game?.setCosmetics(c),
     lockerEmote: () => game?.lockerEmote(),
     lockerDrag: dx => game?.lockerDrag(dx),
+    preferences: p => {
+      input.sensitivity = p.sensitivity
+      input.invertY = p.invertY
+      audio.setVolume(p.volume, p.muted)
+      renderer?.applyQuality(p.quality)
+      game?.setFieldOfView(p.fieldOfView)
+    },
     resume,
     quitToMenu: () => {
       if (game?.online) { leaving = true; room.leave() }
@@ -112,25 +122,50 @@ async function boot(): Promise<void> {
     ui.toast(reason)
   }
 
-  // The static boot screen is already visible; three.js and the game load as a separate chunk.
-  let loaded = 0
-  const track = <T>(p: Promise<T>, text: string): Promise<T> => p.then(v => (ui.setBootProgress(0.15 + (++loaded / 3) * 0.8, text), v))
-  const [{ Game }, { Renderer, suggestQuality }] = await Promise.all([
-    track(import('./game/game'), 'Building arena…'),
+  // The static boot screen is already visible; load the supplied V2 models before constructing views.
+  let bootSteps = 0
+  const track = <T>(p: Promise<T>, text: string): Promise<T> => p.then(v => (ui.setBootProgress(0.15 + (++bootSteps / 4) * 0.2, text), v))
+  const [{ Game }, { Renderer, suggestQuality }, { AssetLibrary }] = await Promise.all([
+    track(import('./game/game'), 'Loading game systems…'),
     track(import('./engine/renderer'), 'Starting renderer…'),
-    track(document.fonts.ready, 'Loading fonts…'),
+    track(import('./game/assets/library'), 'Preparing V2 asset cache…'),
+    track(document.fonts.ready.then(() => undefined), 'Loading fonts…'),
   ])
+  const assets = new AssetLibrary()
+  const [costumeManifest, weaponManifest] = await Promise.all([
+    assets.json<import('./game/avatar').CostumeManifest>('assets/data/costume_manifest.json'),
+    assets.json<import('./game/avatar').WeaponManifest>('assets/data/weapons_manifest.json'),
+  ])
+  const modelUrls = [
+    'assets/models/outpost_map.glb',
+    'assets/models/base_body.glb',
+    'assets/models/costume_parts.glb',
+    ...weaponManifest.items.map(item => `assets/models/weapons/${item.id}.glb`),
+  ]
+  let modelCount = 0
+  await Promise.all(modelUrls.map(async url => {
+    await assets.gltf(url)
+    modelCount++
+    ui.setBootProgress(0.35 + (modelCount / modelUrls.length) * 0.6, `Loading V2 models ${modelCount}/${modelUrls.length}…`)
+  }))
 
-  const renderer = new Renderer(canvas, suggestQuality())
-  game = new Game(renderer, input, audio, {
+  const rendererInstance = new Renderer(canvas, ui.preferences.quality || suggestQuality())
+  renderer = rendererInstance
+  game = new Game(rendererInstance, input, audio, {
     hit: kind => { ui.hit(kind) },
     damage: angle => ui.damage(angle),
     death: (show, reason) => ui.death(show, reason),
     feed: entry => ui.feed(entry),
     banner: text => ui.banner(text),
     phase: phase => ui.phase(phase),
-  }, ui.profile.cosmetics)
+  }, ui.profile.cosmetics, assets, costumeManifest, weaponManifest)
+  game.setFieldOfView(ui.preferences.fieldOfView)
   game.reducedMotion = reducedMotion
+  if (new URLSearchParams(window.location.search).get('assets') === '1') {
+    ui.setBootProgress(0.96, 'Validating supplied V2 assets…')
+    const { mountAssetDebugPage } = await import('./game/assets/debug')
+    await mountAssetDebugPage(document.getElementById('ui')!, assets, costumeManifest, weaponManifest)
+  }
   if (import.meta.env.DEV) {
     const [{ registerGameTuning }, { tuning }] = await Promise.all([
       import('../scripts/manus-tuning/adapter.js'), import('./game/tuning'),
@@ -188,7 +223,9 @@ async function boot(): Promise<void> {
 
 boot().catch(err => {
   console.error(err)
-  document.getElementById('boot')?.classList.add('done')
+  const bootOverlay = document.getElementById('boot')
+  bootOverlay?.classList.add('done')
+  bootOverlay?.setAttribute('aria-hidden', 'true')
   const el = document.getElementById('ui')
   if (el) el.innerHTML = `<div class="fatal">Failed to start: ${String((err as Error)?.message ?? err).replace(/[<>&]/g, '')}</div>`
 })

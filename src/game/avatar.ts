@@ -1,126 +1,90 @@
-/**
- * The soldier: a chibi base body built only from primitives (round head, capsule torso, box limbs,
- * backpack jetpack) with swappable cosmetics layered on top. Cosmetics are plain ids from
- * shared/cosmetics; this class turns ids into meshes. Animation is procedural (idle bob, run swing,
- * jetpack hover pose, wave/salute emotes). The avatar never owns gameplay state.
- */
 import * as THREE from 'three'
 import { optionOf, type Cosmetics } from '../shared/cosmetics'
+import type { AssetLibrary } from './assets/library'
+
+const BASE_BODY_URL = 'assets/models/base_body.glb'
+const COSTUME_PARTS_URL = 'assets/models/costume_parts.glb'
 
 export type AvatarPose = {
-  /** Horizontal speed, 0..1 of sprint speed. */
   speed: number
   grounded: boolean
-  /** Smoothed jetpack thrust, 0..1. */
   thrust: number
-  /** Aim pitch in radians (positive = up). */
   pitch: number
   weaponId: string
   emote?: boolean
 }
+export type CostumeManifest = {
+  pivots: string[]
+  slots: Record<string, string[]>
+  defaultLoadout: Record<string, unknown>
+  skinTones: string[]
+  items: Record<string, unknown> | Array<unknown>
+  outfits: Record<string, { file: string; nodeInAllCostumes: string }>
+}
+export type WeaponManifest = {
+  items: Array<{ id: string; file: string; twoHanded?: boolean; dualWield?: boolean; muzzle?: number[] }>
+}
+export const TEAM_COLORS = [0xbd5647, 0x587b8a] as const
 
-export const TEAM_COLORS = [0xff3b5c, 0x3b8cff] as const
-const PIVOT_SHOULDER_Y = 1.45
-type GunRec = { group: THREE.Group; muzzle: THREE.Object3D; twoHand: boolean }
+type GunRec = { group: THREE.Group; muzzle: THREE.Object3D; flash: THREE.Mesh; twoHand: boolean }
+type LabelSpec = { text: string; color: string; through: boolean }
 
-function mat(color: number | string, rough = 0.65, metal = 0.15): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal })
-}
-function glowMat(color: number | string): THREE.MeshBasicMaterial {
-  return new THREE.MeshBasicMaterial({ color })
-}
-function box(w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)
-  mesh.position.set(x, y, z)
-  return mesh
-}
-function cyl(rt: number, rb: number, h: number, m: THREE.Material, x = 0, y = 0, z = 0, seg = 8): THREE.Mesh {
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m)
-  mesh.position.set(x, y, z)
-  return mesh
-}
-
-function camoTexture(): THREE.CanvasTexture {
-  const c = document.createElement('canvas')
-  c.width = c.height = 64
-  const g = c.getContext('2d')!
-  g.fillStyle = '#4c6b3c'
-  g.fillRect(0, 0, 64, 64)
-  const blots = ['#2f4a2a', '#6a8a52', '#3a5a32']
-  for (let i = 0; i < 14; i++) {
-    g.fillStyle = blots[i % blots.length]
-    g.beginPath()
-    g.ellipse((i * 23) % 64, (i * 37) % 64, 9 + (i % 3) * 3, 6 + (i % 4) * 2, i, 0, Math.PI * 2)
-    g.fill()
-  }
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = THREE.SRGBColorSpace
-  return t
-}
-
-function faceTexture(kind: string): THREE.CanvasTexture {
-  const c = document.createElement('canvas')
-  c.width = c.height = 64
-  const g = c.getContext('2d')!
-  g.clearRect(0, 0, 64, 64)
-  if (kind === 'skull_mask') {
-    g.fillStyle = '#e8e8f4'
-    g.beginPath(); g.ellipse(32, 30, 22, 24, 0, 0, Math.PI * 2); g.fill()
-    g.fillRect(18, 44, 28, 14)
-    g.fillStyle = '#15121f'
-    g.beginPath(); g.ellipse(22, 28, 6, 7, 0, 0, Math.PI * 2); g.ellipse(42, 28, 6, 7, 0, 0, Math.PI * 2); g.fill()
-    g.beginPath(); g.moveTo(32, 36); g.lineTo(28, 44); g.lineTo(36, 44); g.fill()
-    for (let x = 22; x <= 42; x += 5) g.fillRect(x, 48, 2, 8)
-  } else {
-    g.fillStyle = '#15121f'
-    g.beginPath(); g.ellipse(23, 30, 4.5, 6, 0, 0, Math.PI * 2); g.ellipse(41, 30, 4.5, 6, 0, 0, Math.PI * 2); g.fill()
-    g.fillStyle = '#ffffff'
-    g.beginPath(); g.arc(24.5, 28, 1.6, 0, Math.PI * 2); g.arc(42.5, 28, 1.6, 0, Math.PI * 2); g.fill()
-  }
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = THREE.SRGBColorSpace
-  return t
-}
-
-function disposeTree(o: THREE.Object3D): void {
-  o.traverse(n => {
-    const m = n as THREE.Mesh
-    if (m.isMesh) {
-      m.geometry.dispose()
-      const mm = m.material as THREE.Material | THREE.Material[]
-      for (const x of Array.isArray(mm) ? mm : [mm]) {
-        ;(x as THREE.MeshBasicMaterial).map?.dispose()
-        x.dispose()
+function setMaterialTint(model: THREE.Object3D, teamColor: number, skinColor: string): void {
+  const copies = new Map<THREE.Material, THREE.Material>()
+  model.traverse(object => {
+    const mesh = object as THREE.Mesh
+    if (!mesh.isMesh) return
+    const tint = (material: THREE.Material): THREE.Material => {
+      let copy = copies.get(material)
+      if (!copy) { copy = material.clone(); copies.set(material, copy) }
+      const standard = copy as THREE.MeshStandardMaterial
+      if ('color' in standard && standard.color?.isColor) {
+        const name = standard.name.toLowerCase()
+        if (name === 'skin') standard.color.set(skinColor)
+        else if (name === 'primary') standard.color.setHex(teamColor)
+        else if (name === 'secondary') standard.color.set('#526446')
       }
+      return copy
     }
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(tint) : tint(mesh.material)
   })
+}
+
+function itemId(manifest: CostumeManifest, slot: string, value: string): string {
+  const options = manifest.slots[slot] ?? []
+  return options.includes(value) ? value : String(manifest.defaultLoadout[slot] ?? options[0] ?? 'none')
 }
 
 export class Avatar {
   readonly root = new THREE.Group()
   private model = new THREE.Group()
-  private legL = new THREE.Group()
-  private legR = new THREE.Group()
-  private armL = new THREE.Group()
-  private armR = new THREE.Group()
+  private body: THREE.Group | null = null
+  private pivots = new Map<string, THREE.Object3D>()
+  private partMap = new Map<string, THREE.Object3D>()
   private guns = new Map<string, GunRec>()
   private flames: THREE.Mesh[] = []
-  private flash!: THREE.Mesh
-  private label: THREE.Sprite | null = null
-  private labelSpec: { text: string; color: string; through: boolean } | null = null
-  private shield: THREE.Mesh | null = null
-  private phase = 0
   private flashLeft = 0
   private activeMuzzle: THREE.Object3D | null = null
-  private lean = 0
+  private shield: THREE.Mesh | null = null
+  private label: THREE.Sprite | null = null
+  private labelSpec: LabelSpec | null = null
+  private teamColor: number
+  private phase = 0
   private legPose = 0
+  private lean = 0
   private weaponId = 'uzi'
-  private emoteMode = 'none'
   private emoteT = 0
   private emoteBlend = 0
-  private shortSleeves = false
+  private emoteMode = 'none'
 
-  constructor(private cosmetics: Cosmetics, private teamColor: number = TEAM_COLORS[0]) {
+  constructor(
+    private readonly assets: AssetLibrary,
+    private readonly costumeManifest: CostumeManifest,
+    private readonly weaponManifest: WeaponManifest,
+    private cosmetics: Cosmetics,
+    teamColor: number = TEAM_COLORS[0],
+  ) {
+    this.teamColor = teamColor
     this.build()
   }
 
@@ -130,13 +94,12 @@ export class Avatar {
     this.build()
   }
 
-  setCosmetics(c: Cosmetics): void {
-    if (JSON.stringify(c) === JSON.stringify(this.cosmetics)) return
-    this.cosmetics = c
+  setCosmetics(cosmetics: Cosmetics): void {
+    if (JSON.stringify(cosmetics) === JSON.stringify(this.cosmetics)) return
+    this.cosmetics = cosmetics
     this.build()
   }
 
-  /** Fire a one-shot emote animation using the equipped emote. */
   playEmote(): void {
     if (this.cosmetics.emote === 'none') return
     this.emoteMode = this.cosmetics.emote
@@ -144,255 +107,212 @@ export class Avatar {
   }
 
   private build(): void {
-    for (const o of [...this.root.children]) { this.root.remove(o); disposeTree(o) }
+    const labelSpec = this.labelSpec
+    this.root.clear()
     this.model = new THREE.Group()
-    this.legL = new THREE.Group(); this.legR = new THREE.Group()
-    this.armL = new THREE.Group(); this.armR = new THREE.Group()
-    this.guns = new Map(); this.flames = []
-    this.label = null; this.shield = null
-
-    const c = this.cosmetics
-    const skin = mat(optionOf('skin', c.skin).color ?? '#d9cbc0', 0.8, 0.02)
-    const team = mat(this.teamColor, 0.6, 0.1)
-    const teamGlow = glowMat(this.teamColor)
-    const dark = mat(0x3c4680)
-    const black = mat(0x14141c, 0.7, 0.1)
-    const flame = optionOf('jetpack_flame', c.jetpack_flame)
-    const bootOpt = optionOf('boots', c.boots)
-    const legOpt = optionOf('legs', c.legs)
-    const torsoOpt = optionOf('torso', c.torso)
-
-    let torsoMat: THREE.Material = team
-    if (c.torso === 'camo_vest') torsoMat = new THREE.MeshStandardMaterial({ map: camoTexture(), roughness: 0.8 })
-    else if (c.torso === 'hoodie') torsoMat = mat(torsoOpt.color ?? '#5b5f7a', 0.9, 0.02)
-    else if (c.torso === 'armor_plate') torsoMat = mat(torsoOpt.color ?? '#39405e', 0.45, 0.45)
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.5, 4, 10), torsoMat)
-    torso.position.y = 1.18
-    torso.scale.z = 0.8
-    this.model.add(torso)
-    if (c.torso === 'camo_vest') this.model.add(box(0.62, 0.2, 0.42, team, 0, 1.0, 0))
-    if (c.torso === 'hoodie') {
-      this.model.add(box(0.36, 0.16, 0.04, mat(0x474a63), 0, 1.0, -0.22))
-      const hood = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), torsoMat)
-      hood.position.set(0, 1.55, 0.16)
-      hood.rotation.x = 0.2
-      this.model.add(hood)
+    this.model.name = 'v2_avatar_model'
+    this.body = this.assets.cloneLoaded(BASE_BODY_URL)
+    const parts = this.assets.loaded(COSTUME_PARTS_URL)?.scene.getObjectByName('MAX_MILITIA_costume_parts')
+    if (!parts) throw new Error('The supplied costume_parts.glb root MAX_MILITIA_costume_parts is missing')
+    this.partMap.clear()
+    for (const part of parts.children) {
+      const { slot, item } = part.userData as { slot?: string; item?: string }
+      if (slot && item) this.partMap.set(`${slot}:${item}`, part)
     }
-    if (c.torso === 'armor_plate') {
-      this.model.add(box(0.4, 0.4, 0.06, teamGlow, 0, 1.28, -0.2))
-      this.model.add(box(0.5, 0.1, 0.34, mat(0x2a304a, 0.4, 0.5), 0, 1.5, 0))
-    }
-    this.model.add(box(0.56, 0.07, 0.4, glowMat(0x14141c), 0, 0.95, 0))
-    this.model.add(box(0.12, 0.08, 0.02, teamGlow, 0, 0.95, -0.205))
-    this.shortSleeves = c.torso === 'tee'
+    this.pivots.clear()
+    this.body.traverse(object => {
+      if (this.costumeManifest.pivots.includes(object.name)) this.pivots.set(object.name, object)
+    })
+    const missing = this.costumeManifest.pivots.filter(name => !this.pivots.has(name))
+    if (missing.length) throw new Error(`Supplied base_body.glb is missing pivots: ${missing.join(', ')}`)
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 12), skin)
-    head.position.y = 1.78
-    this.model.add(head, cyl(0.09, 0.1, 0.1, skin, 0, 1.58, 0))
-    if (c.face !== 'visor' && c.face !== 'gas_mask') {
-      const eyes = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.34, 0.34),
-        new THREE.MeshBasicMaterial({ map: faceTexture(c.face === 'skull_mask' ? 'skull_mask' : 'eyes'), transparent: true }),
-      )
-      eyes.position.set(0, 1.78, -0.255)
-      eyes.rotation.y = Math.PI
-      this.model.add(eyes)
-    }
-    if (c.face === 'visor') {
-      this.model.add(box(0.4, 0.12, 0.12, glowMat(optionOf('face', 'visor').color ?? '#59f3ff'), 0, 1.8, -0.2))
-    } else if (c.face === 'gas_mask') {
-      const maskMat = mat(optionOf('face', 'gas_mask').color ?? '#3d4462', 0.6, 0.2)
-      const snout = cyl(0.1, 0.13, 0.2, maskMat, 0, 1.73, -0.28, 8)
-      snout.rotation.x = Math.PI / 2
-      this.model.add(snout, box(0.4, 0.1, 0.1, glowMat(0xff8a2a), 0, 1.82, -0.21))
-      for (const s of [-1, 1]) { const f = cyl(0.05, 0.05, 0.08, black, s * 0.15, 1.69, -0.25, 8); f.rotation.x = Math.PI / 2; this.model.add(f) }
-    }
-    const headLayers: Record<string, () => void> = {
-      cap: () => {
-        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.275, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), team)
-        cap.position.y = 1.8
-        cap.scale.set(1, 0.7, 1)
-        this.model.add(cap, box(0.34, 0.03, 0.2, team, 0, 1.84, -0.28))
-      },
-      helmet: () => {
-        const h = new THREE.Mesh(new THREE.SphereGeometry(0.29, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), mat(optionOf('head', 'helmet').color ?? '#4f5a8a', 0.5, 0.35))
-        h.position.y = 1.8
-        this.model.add(h, box(0.04, 0.05, 0.5, teamGlow, 0, 2.08, 0))
-      },
-      bandana: () => {
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.275, 0.275, 0.1, 14, 1, true), team)
-        band.position.y = 1.9
-        this.model.add(band, box(0.1, 0.16, 0.06, team, 0.22, 1.86, 0.2))
-      },
-      goggles: () => {
-        const strap = new THREE.Mesh(new THREE.CylinderGeometry(0.268, 0.268, 0.07, 14, 1, true), black)
-        strap.position.y = 1.9
-        const lens = glowMat(optionOf('head', 'goggles').color ?? '#22e6ff')
-        this.model.add(strap, box(0.13, 0.1, 0.05, lens, -0.1, 1.9, -0.27), box(0.13, 0.1, 0.05, lens, 0.1, 1.9, -0.27))
-      },
-    }
-    headLayers[c.head]?.()
-
-    this.model.add(box(0.4, 0.56, 0.22, dark, 0, 1.22, 0.3), box(0.42, 0.05, 0.24, teamGlow, 0, 1.44, 0.3))
-    for (const side of [-1, 1]) {
-      this.model.add(cyl(0.07, 0.09, 0.16, mat(0x7284cf), side * 0.1, 0.88, 0.3))
-      const f = new THREE.Mesh(
-        new THREE.ConeGeometry(0.1, 0.8, 8, 1, true),
-        new THREE.MeshBasicMaterial({ color: flame.color ?? '#ff8a2a', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-      )
-      f.rotation.x = Math.PI
-      f.position.set(side * 0.1, 0.45, 0.3)
-      const core = new THREE.Mesh(
-        new THREE.ConeGeometry(0.05, 0.5, 6, 1, true),
-        new THREE.MeshBasicMaterial({ color: flame.core ?? '#fff3b0', transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-      )
-      core.position.y = -0.05
-      f.add(core)
-      f.visible = false
-      this.flames.push(f)
-      this.model.add(f)
-    }
-
-    const legMat = mat(legOpt.color ?? '#6f6a4a', 0.8, 0.05)
-    for (const [leg, side] of [[this.legL, -1], [this.legR, 1]] as const) {
-      leg.position.set(side * 0.15, 0.88, 0)
-      if (c.legs === 'shorts') {
-        leg.add(box(0.22, 0.34, 0.26, legMat, 0, -0.17, 0), box(0.16, 0.4, 0.2, skin, 0, -0.54, 0))
-      } else {
-        leg.add(box(0.2, 0.74, 0.24, legMat, 0, -0.37, 0))
-        if (c.legs === 'cargo') leg.add(box(0.05, 0.2, 0.18, mat(0x57533a), side * 0.115, -0.3, 0))
-        if (c.legs === 'armored') leg.add(box(0.24, 0.16, 0.08, mat(0x5a6390, 0.4, 0.5), 0, -0.45, -0.12))
-      }
-      const bootMat = c.boots === 'gold' ? mat(bootOpt.color ?? '#ffc83d', 0.35, 0.7) : black
-      leg.add(box(0.24, 0.16, 0.36, bootMat, 0, -0.8, -0.05))
-      if (c.boots === 'neon') leg.add(box(0.26, 0.03, 0.38, glowMat(bootOpt.color ?? '#22e6ff'), 0, -0.87, -0.05))
-      this.model.add(leg)
-    }
-
-    for (const [arm, side] of [[this.armL, -1], [this.armR, 1]] as const) {
-      arm.position.set(side * 0.36, PIVOT_SHOULDER_Y, 0)
-      if (this.shortSleeves) arm.add(box(0.15, 0.2, 0.15, torsoMat, 0, -0.1, 0), box(0.12, 0.3, 0.12, skin, 0, -0.35, 0))
-      else arm.add(box(0.15, 0.52, 0.15, torsoMat, 0, -0.26, 0))
-      const glove = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 6), black)
-      glove.position.y = -0.54
-      arm.add(glove)
-      this.model.add(arm)
-    }
-    this.buildGuns(dark, glowMat(0x22e6ff))
-
-    this.flash = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.1, 0),
-      new THREE.MeshBasicMaterial({ color: 0xffe08a, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }),
-    )
-    this.flash.scale.set(1, 1.8, 1)
-    this.flash.visible = false
-
+    this.model.add(this.body)
+    this.applyCostume()
+    const tone = optionOf('skin', this.cosmetics.skin).color ?? this.costumeManifest.skinTones[0] ?? '#d9cbc0'
+    setMaterialTint(this.model, this.teamColor, tone)
+    this.root.add(this.model)
+    this.guns.clear()
+    this.flames = []
+    this.activeMuzzle = null
+    this.buildJetFlames()
     this.shield = new THREE.Mesh(
-      new THREE.SphereGeometry(1.15, 14, 10),
-      new THREE.MeshBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false }),
+      new THREE.SphereGeometry(0.96, 14, 10),
+      new THREE.MeshBasicMaterial({ color: 0xd8c58d, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false }),
     )
-    this.shield.position.y = 1.0
+    this.shield.position.y = 0.9
     this.shield.visible = false
-
-    this.root.add(this.model, this.shield)
-    this.model.traverse(m => { if ((m as THREE.Mesh).isMesh) (m as THREE.Mesh).castShadow = true })
-    this.selectWeapon(this.weaponId)
-    if (this.labelSpec) this.setLabel(this.labelSpec.text, this.labelSpec.color, this.labelSpec.through)
+    this.root.add(this.shield)
+    this.weaponId = ''
+    this.selectWeapon('uzi')
+    if (labelSpec) this.setLabel(labelSpec.text, labelSpec.color, labelSpec.through)
   }
 
-  private buildGuns(dark: THREE.Material, glow: THREE.Material): void {
-    const mid = mat(0x7284cf, 0.5, 0.3)
-    const wood = mat(0x7a4a2b, 0.8, 0.05)
-    const steel = mat(0x9aa4c8, 0.35, 0.7)
-    const gold = mat(0xffc83d, 0.35, 0.7)
-    const add = (id: string, parts: THREE.Object3D[], muzzleY: number, twoHand: boolean) => {
-      const group = new THREE.Group()
-      for (const p of parts) group.add(p)
-      const muzzle = new THREE.Object3D()
-      muzzle.position.y = muzzleY
-      group.add(muzzle)
-      group.position.y = -0.52
-      group.visible = false
-      this.armR.add(group)
-      this.guns.set(id, { group, muzzle, twoHand })
+  private applyCostume(): void {
+    const map = this.partMap
+    const has = (slot: string, id: string) => map.has(`${slot}:${id}`)
+    const c = this.cosmetics
+    const headMap: Record<string, string> = { none: 'none', cap: 'cap', helmet: 'army_helmet', bandana: 'bandana', goggles: 'none' }
+    const faceMap: Record<string, string> = { none: 'none', skull_mask: 'skull_mask', gas_mask: 'gas_mask', visor: 'none' }
+    const bodyMap: Record<string, string> = { tee: 'tee', camo_vest: 'bandolier_cross', hoodie: 'hoodie', armor_plate: 'armor_chest' }
+    const bottomsMap: Record<string, string> = { cargo: 'camo_pants', shorts: 'shorts_cargo', armored: 'armored_pants' }
+    const bootsMap: Record<string, string> = { standard: 'combat', neon: 'military', gold: 'gold' }
+    const choices: Array<[string, string]> = [
+      ['eyes', itemId(this.costumeManifest, 'eyes', 'slit')],
+      ['face', faceMap[c.face] ?? 'none'],
+      ['head', headMap[c.head] ?? 'none'],
+      ['body', bodyMap[c.torso] ?? 'tee'],
+      ['bottoms', bottomsMap[c.legs] ?? 'camo_pants'],
+      ['boots', bootsMap[c.boots] ?? 'combat'],
+      ['gloves', itemId(this.costumeManifest, 'gloves', 'fingerless')],
+    ]
+    for (const [slot, raw] of choices) {
+      const candidate = has(slot, raw) ? raw : String(this.costumeManifest.defaultLoadout[slot] ?? '')
+      if (candidate && has(slot, candidate)) this.equipPart(slot, candidate)
     }
-    const redDot = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 4), glowMat(0xff3b5c))
-    redDot.position.set(0, -0.2, -0.1)
-    add('uzi', [box(0.09, 0.4, 0.12, dark, 0, -0.2), cyl(0.022, 0.022, 0.22, mid, 0, -0.5, 0, 6), box(0.07, 0.08, 0.22, mid, 0, -0.18, 0.15), box(0.095, 0.2, 0.02, glow, 0, -0.2, -0.065)], -0.62, true)
-    add('deagle', [box(0.08, 0.36, 0.14, mid, 0, -0.18), box(0.06, 0.22, 0.08, dark, 0, -0.46), box(0.08, 0.1, 0.16, dark, 0, -0.07, 0.12), box(0.085, 0.3, 0.02, glow, 0, -0.2, -0.075)], -0.58, false)
-    add('ak47', [box(0.09, 0.55, 0.12, dark, 0, -0.28), cyl(0.024, 0.024, 0.34, steel, 0, -0.72, 0, 6), box(0.07, 0.24, 0.1, wood, 0, -0.34, 0.13), box(0.08, 0.22, 0.1, wood, 0, 0.02, 0.02), box(0.095, 0.3, 0.02, glow, 0, -0.3, -0.065)], -0.9, true)
-    add('shotgun', [box(0.1, 0.55, 0.12, wood, 0, -0.28), cyl(0.034, 0.034, 0.5, steel, 0, -0.78, 0, 8), box(0.1, 0.18, 0.1, dark, 0, -0.52, 0.07), box(0.095, 0.24, 0.02, glow, 0, -0.3, -0.065)], -1.05, true)
-    add('sniper', [box(0.08, 0.7, 0.1, dark, 0, -0.35), cyl(0.018, 0.018, 0.55, steel, 0, -0.96, 0, 6), cyl(0.045, 0.045, 0.26, mat(0x20243a), 0, -0.34, -0.1, 8), box(0.07, 0.2, 0.08, wood, 0, 0.0, 0.03), redDot], -1.28, true)
-    add('magnum', [box(0.1, 0.4, 0.16, gold, 0, -0.2), box(0.07, 0.28, 0.1, steel, 0, -0.54), box(0.09, 0.1, 0.17, dark, 0, -0.06, 0.13), box(0.105, 0.3, 0.02, glow, 0, -0.22, -0.085)], -0.7, false)
+    if (c.head === 'goggles' && has('accessories', 'goggles_forehead')) this.equipPart('accessories', 'goggles_forehead')
+    const skinIndex = Math.max(0, Number.parseInt(c.skin.replace(/^tone/, ''), 10) - 1)
+    const tone = this.costumeManifest.skinTones[Number.isFinite(skinIndex) ? skinIndex : 0]
+    if (tone) setMaterialTint(this.model, this.teamColor, tone)
+  }
+
+  private equipPart(slot: string, item: string): void {
+    if (!this.body) return
+    const dataSlot = slot === 'accessories' ? 'acc' : slot
+    const removals: THREE.Object3D[] = []
+    this.body.traverse(object => {
+      const mesh = object as THREE.Mesh
+      if (mesh.isMesh && mesh.userData.slot === dataSlot && (slot !== 'accessories' || mesh.userData.item === item)) removals.push(mesh)
+    })
+    for (const mesh of removals) mesh.parent?.remove(mesh)
+    const part = this.partMap.get(`${dataSlot}:${item}`)
+    if (!part) return
+    for (const attachment of part.children) {
+      const pivotName = attachment.userData.pivot as string | undefined
+      const pivot = pivotName ? this.pivots.get(pivotName) : undefined
+      if (!pivot) continue
+      for (const sourceMesh of attachment.children) pivot.add(sourceMesh.clone(true))
+    }
+  }
+
+  private buildJetFlames(): void {
+    const jetpack = this.pivots.get('jetpack')
+    if (!jetpack) return
+    const color = optionOf('jetpack_flame', this.cosmetics.jetpack_flame)
+    for (const side of [-1, 1]) {
+      const outer = new THREE.Mesh(
+        new THREE.ConeGeometry(0.045, 0.38, 7, 1, true),
+        new THREE.MeshBasicMaterial({ color: color.color ?? '#d77d32', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+      )
+      outer.rotation.x = Math.PI
+      outer.position.set(side * 0.09, -0.25, 0)
+      outer.visible = false
+      jetpack.add(outer)
+      this.flames.push(outer)
+    }
+  }
+
+  private buildGun(id: string): GunRec {
+    const manifest = this.weaponManifest.items.find(item => item.id === id)
+    if (!manifest) throw new Error(`No supplied weapon manifest entry for ${id}`)
+    const group = this.assets.cloneLoaded(`assets/models/weapons/${id}.glb`)
+    group.name = `v2_weapon_${id}`
+    let muzzle: THREE.Object3D | undefined
+    group.traverse(object => {
+      const mesh = object as THREE.Mesh
+      if (mesh.isMesh) mesh.castShadow = true
+      if (!muzzle && object.userData.marker === 'muzzle') muzzle = object
+    })
+    if (!muzzle) {
+      muzzle = new THREE.Object3D()
+      muzzle.name = 'muzzle_from_manifest'
+      muzzle.userData.marker = 'muzzle'
+      const point = manifest.muzzle ?? [0, 0, 0]
+      muzzle.position.set(point[0] ?? 0, point[1] ?? 0, point[2] ?? 0)
+      group.add(muzzle)
+    }
+    const flash = new THREE.Mesh(
+      new THREE.ConeGeometry(0.055, 0.18, 7),
+      new THREE.MeshBasicMaterial({ color: '#ffc46b', transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
+    )
+    flash.rotation.x = Math.PI / 2
+    flash.position.z = 0.1
+    flash.visible = false
+    muzzle.add(flash)
+    const mount = this.pivots.get('mount_rightHand')
+    if (!mount) throw new Error('The supplied avatar has no mount_rightHand pivot')
+    mount.add(group)
+    group.visible = false
+    return { group, muzzle, flash, twoHand: manifest.twoHanded ?? false }
   }
 
   selectWeapon(id: string): void {
-    this.weaponId = id
-    const gun = this.guns.get(id) ?? this.guns.get('uzi')!
-    for (const g of this.guns.values()) g.group.visible = g === gun
+    const selectedId = this.weaponManifest.items.some(item => item.id === id) ? id : 'uzi'
+    let gun = this.guns.get(selectedId)
+    if (!gun) { gun = this.buildGun(selectedId); this.guns.set(selectedId, gun) }
+    for (const rec of this.guns.values()) rec.group.visible = rec === gun
+    this.weaponId = selectedId
     this.activeMuzzle = gun.muzzle
-    gun.muzzle.add(this.flash)
   }
 
-  /** World position of the active gun's muzzle. */
   muzzleWorld(out: THREE.Vector3): THREE.Vector3 {
     this.root.updateMatrixWorld(true)
     return (this.activeMuzzle ?? this.root).getWorldPosition(out)
   }
 
-  /** World positions of the two jetpack nozzles (for flame particles). */
   nozzleWorld(index: 0 | 1, out: THREE.Vector3): THREE.Vector3 {
     this.root.updateMatrixWorld(true)
-    return out.set((index === 0 ? -1 : 1) * 0.1, 0.8, 0.3).applyMatrix4(this.model.matrixWorld)
+    const jetpack = this.pivots.get('jetpack')
+    if (!jetpack) return out.set(0, 0.7, 0).applyMatrix4(this.model.matrixWorld)
+    return out.copy(jetpack.localToWorld(new THREE.Vector3(index === 0 ? -0.09 : 0.09, -0.25, 0)))
   }
 
   get flameColors(): { main: string; core: string } {
-    const f = optionOf('jetpack_flame', this.cosmetics.jetpack_flame)
-    return { main: f.color ?? '#ff8a2a', core: f.core ?? '#fff3b0' }
+    const flame = optionOf('jetpack_flame', this.cosmetics.jetpack_flame)
+    return { main: flame.color ?? '#d77d32', core: flame.core ?? '#f3d18a' }
   }
 
   showMuzzleFlash(): void {
+    const gun = this.guns.get(this.weaponId)
+    if (!gun) return
     this.flashLeft = 0.05
-    this.flash.visible = true
-    this.flash.rotation.y = Math.random() * Math.PI
-    this.flash.scale.set(1 + Math.random() * 0.5, 1.8 + Math.random() * 0.8, 1 + Math.random() * 0.5)
+    gun.flash.visible = true
+    gun.flash.rotation.y = Math.random() * Math.PI
   }
 
-  setVisible(visible: boolean): void {
-    this.root.visible = visible
-  }
+  setVisible(visible: boolean): void { this.root.visible = visible }
+  setShield(on: boolean): void { if (this.shield) this.shield.visible = on }
 
-  setShield(on: boolean): void {
-    if (this.shield) this.shield.visible = on
-  }
-
-  /** Floating name tag. Drawn to a canvas with fillText, so names are never interpreted as markup. */
   setLabel(text: string, color: string, throughWalls: boolean): void {
-    if (this.label) { this.root.remove(this.label); (this.label.material as THREE.SpriteMaterial).map?.dispose(); this.label.material.dispose() }
+    if (this.label) {
+      this.root.remove(this.label)
+      ;(this.label.material as THREE.SpriteMaterial).map?.dispose()
+      this.label.material.dispose()
+    }
     this.labelSpec = { text, color, through: throughWalls }
-    const c = document.createElement('canvas')
-    c.width = 256; c.height = 64
-    const g = c.getContext('2d')!
-    g.font = 'bold 30px system-ui, sans-serif'
-    g.textAlign = 'center'; g.textBaseline = 'middle'
-    g.lineWidth = 6; g.strokeStyle = 'rgba(8,4,24,0.9)'
-    g.strokeText(text, 128, 32)
-    g.fillStyle = color
-    g.fillText(text, 128, 32)
-    const tex = new THREE.CanvasTexture(c)
-    tex.colorSpace = THREE.SRGBColorSpace
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: !throughWalls, depthWrite: false }))
+    const canvas = document.createElement('canvas')
+    canvas.width = 256; canvas.height = 64
+    const context = canvas.getContext('2d')!
+    context.font = 'bold 30px system-ui, sans-serif'
+    context.textAlign = 'center'; context.textBaseline = 'middle'
+    context.lineWidth = 6; context.strokeStyle = 'rgba(38,39,30,0.9)'
+    context.strokeText(text, 128, 32)
+    context.fillStyle = color; context.fillText(text, 128, 32)
+    const texture = new THREE.CanvasTexture(canvas)
+    texture.colorSpace = THREE.SRGBColorSpace
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: !throughWalls, depthWrite: false }))
     sprite.scale.set(1.9, 0.48, 1)
-    sprite.position.y = 2.55
+    sprite.position.y = 2.05
     sprite.renderOrder = 20
     this.label = sprite
     this.root.add(sprite)
   }
 
   animate(dt: number, time: number, pose: AvatarPose): void {
+    const gun = this.guns.get(this.weaponId)
+    if (pose.weaponId !== this.weaponId) this.selectWeapon(pose.weaponId)
     if (this.flashLeft > 0) {
       this.flashLeft -= dt
-      if (this.flashLeft <= 0) this.flash.visible = false
+      if (this.flashLeft <= 0 && gun) gun.flash.visible = false
     }
     if (pose.emote && this.emoteT <= 0) this.playEmote()
     this.emoteT = Math.max(0, this.emoteT - dt)
@@ -400,52 +320,44 @@ export class Avatar {
 
     const moving = pose.grounded && pose.speed > 0.05
     this.phase += dt * (7 + pose.speed * 7) * (moving ? 1 : 0)
-    const swing = Math.sin(this.phase) * 0.95 * pose.speed
-    const bob = pose.grounded
-      ? (moving ? Math.abs(Math.sin(this.phase)) * 0.06 : Math.sin(time * 2) * 0.014)
-      : Math.sin(time * 3.2) * 0.035
-
-    const hover = !pose.grounded ? 1 : 0
+    const swing = Math.sin(this.phase) * 0.85 * pose.speed
+    const bob = pose.grounded ? (moving ? Math.abs(Math.sin(this.phase)) * 0.045 : Math.sin(time * 2) * 0.012) : Math.sin(time * 3.2) * 0.03
+    const hover = pose.grounded ? 0 : 1
     this.legPose += (hover - this.legPose) * Math.min(1, dt * 10)
-    const thrustTuck = pose.thrust * 0.25
-    this.legL.rotation.x = swing * (1 - this.legPose) + this.legPose * (0.28 + thrustTuck)
-    this.legR.rotation.x = -swing * (1 - this.legPose) + this.legPose * (-0.12 + thrustTuck * 0.4)
+    const rightHip = this.pivots.get('hip_R')
+    const leftHip = this.pivots.get('hip_L')
+    if (rightHip) rightHip.rotation.x = swing * (1 - this.legPose) + this.legPose * (0.26 + pose.thrust * 0.18)
+    if (leftHip) leftHip.rotation.x = -swing * (1 - this.legPose) + this.legPose * (-0.1 + pose.thrust * 0.12)
+    const kneeR = this.pivots.get('knee_R')
+    const kneeL = this.pivots.get('knee_L')
+    if (kneeR) kneeR.rotation.x = Math.max(0, -swing) * 0.55
+    if (kneeL) kneeL.rotation.x = Math.max(0, swing) * 0.55
 
-    if (pose.weaponId !== this.weaponId) this.selectWeapon(pose.weaponId)
     const twoHand = this.guns.get(this.weaponId)?.twoHand ?? false
-    const aim = Math.PI / 2 + pose.pitch
-    this.armR.rotation.x = aim
-    this.armR.rotation.z = 0
-    if (twoHand) {
-      this.armL.rotation.x = aim - 0.1
-      this.armL.rotation.z = -0.32
-    } else {
-      this.armL.rotation.x = moving ? -swing * 0.9 : 0.05
-      this.armL.rotation.z = 0
+    const aim = this.pivots.get('aim')
+    if (aim) aim.rotation.x = -pose.pitch
+    const armR = this.pivots.get('upperArm_R')
+    const armL = this.pivots.get('upperArm_L')
+    const foreR = this.pivots.get('forearm_R')
+    const foreL = this.pivots.get('forearm_L')
+    if (armR) { armR.rotation.x = -1.18 - pose.pitch; armR.rotation.z = 0.06 }
+    if (foreR) foreR.rotation.x = 0.45
+    if (armL) {
+      armL.rotation.x = twoHand ? -1.03 - pose.pitch : (moving ? -swing * 0.85 : 0.05)
+      armL.rotation.z = twoHand ? -0.2 : 0
     }
-
-    if (this.emoteBlend > 0.02) {
-      const k = this.emoteBlend
-      if (this.emoteMode === 'wave') {
-        this.armL.rotation.x = THREE.MathUtils.lerp(this.armL.rotation.x, Math.PI * 0.95, k)
-        this.armL.rotation.z = THREE.MathUtils.lerp(this.armL.rotation.z, -0.4 + Math.sin(time * 12) * 0.35, k)
-      } else if (this.emoteMode === 'salute') {
-        this.armL.rotation.x = THREE.MathUtils.lerp(this.armL.rotation.x, Math.PI * 0.62, k)
-        this.armL.rotation.z = THREE.MathUtils.lerp(this.armL.rotation.z, -0.95, k)
-      }
+    if (foreL) foreL.rotation.x = twoHand ? 0.32 : 0
+    if (this.emoteBlend > 0.02 && armL) {
+      if (this.emoteMode === 'wave') { armL.rotation.x = THREE.MathUtils.lerp(armL.rotation.x, Math.PI * 0.7 + Math.sin(time * 12) * 0.2, this.emoteBlend); armL.rotation.z = -0.25 }
+      else if (this.emoteMode === 'salute') { armL.rotation.x = THREE.MathUtils.lerp(armL.rotation.x, Math.PI * 0.55, this.emoteBlend); armL.rotation.z = -0.6 }
     }
-
-    const targetLean = -(pose.speed * 0.16 + pose.thrust * 0.1 * (pose.grounded ? 0 : 1))
-    this.lean += (targetLean - this.lean) * Math.min(1, dt * 8)
+    this.lean += (-(pose.speed * 0.14 + pose.thrust * 0.08 * (pose.grounded ? 0 : 1)) - this.lean) * Math.min(1, dt * 8)
     this.model.rotation.x = this.lean
     this.model.position.y = bob
 
     for (const flame of this.flames) {
       flame.visible = pose.thrust > 0.03
-      if (!flame.visible) continue
-      const flicker = 0.85 + Math.random() * 0.3
-      flame.scale.set(0.8 + pose.thrust * 0.5, (0.35 + pose.thrust * 1.1) * flicker, 0.8 + pose.thrust * 0.5)
-      flame.position.y = 0.8 - 0.4 * flame.scale.y
+      if (flame.visible) flame.scale.set(0.85 + pose.thrust * 0.3, 0.4 + pose.thrust * 0.9, 0.85 + pose.thrust * 0.3)
     }
     if (this.shield?.visible) this.shield.scale.setScalar(1 + Math.sin(time * 8) * 0.03)
   }

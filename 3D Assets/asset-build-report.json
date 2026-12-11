@@ -1,0 +1,421 @@
+{
+  "builtAt": "2026-11-08T23:15:50.762Z",
+  "avatarScale": "1 unit = 1 metre; base avatar target height 1.8 m; +Y up; +Z forward",
+  "weaponsBuilt": false,
+  "assets": [
+    {
+      "file": "Maps/Catacombs/catacombs.glb",
+      "bytes": 1489572,
+      "meshes": 249,
+      "triangles": 13852,
+      "bounds": {
+        "min": [
+          -24.7,
+          -0.563,
+          -17.351
+        ],
+        "max": [
+          24.7,
+          10.954,
+          17.351
+        ]
+      }
+    },
+    {
+      "file": "Maps/High Tower/high_tower.glb",
+      "bytes": 1770092,
+      "meshes": 267,
+      "triangles": 16868,
+      "bounds": {
+        "min": [
+          -25.7,
+          -0.9,
+          -11
+        ],
+        "max": [
+          25.7,
+          32.275,
+          11
+        ]
+      }
+    },
+    {
+      "file": "Avatar/base/avatar_base.glb",
+      "bytes": 185876,
+      "meshes": 44,
+      "triangles": 3592,
+      "bounds": {
+        "min": [
+          -0.32,
+          -0.007,
+          -0.268
+        ],
+        "max": [
+          0.32,
+          1.8,
+          0.204
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/headwear/cap.glb",
+      "bytes": 23584,
+      "meshes": 3,
+      "triangles": 552,
+      "bounds": {
+        "min": [
+          -0.154,
+          0.002,
+          -0.154
+        ],
+        "max": [
+          0.154,
+          0.179,
+          0.18
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/headwear/helmet.glb",
+      "bytes": 27572,
+      "meshes": 5,
+      "triangles": 710,
+      "bounds": {
+        "min": [
+          -0.183,
+          -0.05,
+          -0.176
+        ],
+        "max": [
+          0.183,
+          0.195,
+          0.176
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/headwear/bandana.glb",
+      "bytes": 9860,
+      "meshes": 3,
+      "triangles": 104,
+      "bounds": {
+        "min": [
+          -0.15,
+          -0.05,
+          -0.15
+        ],
+        "max": [
+          0.162,
+          0.105,
+          0.15
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/headwear/goggles.glb",
+      "bytes": 25196,
+      "meshes": 6,
+      "triangles": 312,
+      "bounds": {
+        "min": [
+          -0.15,
+          -0.005,
+          -0.108
+        ],
+        "max": [
+          0.15,
+          0.099,
+          0.19
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/facewear/skull_mask.glb",
+      "bytes": 17896,
+      "meshes": 9,
+      "triangles": 108,
+      "bounds": {
+        "min": [
+          -0.102,
+          -0.08,
+          0.122
+        ],
+        "max": [
+          0.102,
+          0.07,
+          0.188
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/facewear/gas_mask.glb",
+      "bytes": 35880,
+      "meshes": 6,
+      "triangles": 734,
+      "bounds": {
+        "min": [
+          -0.113,
+          -0.128,
+          0.06
+        ],
+        "max": [
+          0.113,
+          0.068,
+          0.223
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/facewear/visor.glb",
+      "bytes": 8144,
+      "meshes": 4,
+      "triangles": 48,
+      "bounds": {
+        "min": [
+          -0.136,
+          -0.03,
+          0.082
+        ],
+        "max": [
+          0.136,
+          0.07,
+          0.177
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/torso/camo_vest.glb",
+      "bytes": 15912,
+      "meshes": 8,
+      "triangles": 96,
+      "bounds": {
+        "min": [
+          -0.18,
+          0.063,
+          -0.165
+        ],
+        "max": [
+          0.18,
+          0.445,
+          0.21
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/torso/hoodie.glb",
+      "bytes": 29304,
+      "meshes": 5,
+      "triangles": 856,
+      "bounds": {
+        "min": [
+          -0.187,
+          -0.02,
+          -0.222
+        ],
+        "max": [
+          0.187,
+          0.583,
+          0.178
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/torso/armor_plate.glb",
+      "bytes": 46896,
+      "meshes": 7,
+      "triangles": 420,
+      "bounds": {
+        "min": [
+          -0.32,
+          0.14,
+          -0.167
+        ],
+        "max": [
+          0.32,
+          0.522,
+          0.189
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/legwear/cargo.glb",
+      "bytes": 25440,
+      "meshes": 8,
+      "triangles": 272,
+      "bounds": {
+        "min": [
+          -0.202,
+          -0.81,
+          -0.086
+        ],
+        "max": [
+          0.202,
+          -0.03,
+          0.086
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/legwear/shorts.glb",
+      "bytes": 19520,
+      "meshes": 5,
+      "triangles": 236,
+      "bounds": {
+        "min": [
+          -0.183,
+          -0.34,
+          -0.11
+        ],
+        "max": [
+          0.183,
+          0.025,
+          0.11
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/legwear/armored.glb",
+      "bytes": 40608,
+      "meshes": 8,
+      "triangles": 440,
+      "bounds": {
+        "min": [
+          -0.188,
+          -0.815,
+          -0.088
+        ],
+        "max": [
+          0.188,
+          -0.03,
+          0.14
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/boots/standard.glb",
+      "bytes": 24152,
+      "meshes": 6,
+      "triangles": 552,
+      "bounds": {
+        "min": [
+          -0.168,
+          -0.003,
+          -0.07
+        ],
+        "max": [
+          0.168,
+          0.125,
+          0.217
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/boots/neon.glb",
+      "bytes": 27976,
+      "meshes": 8,
+      "triangles": 576,
+      "bounds": {
+        "min": [
+          -0.168,
+          -0.003,
+          -0.07
+        ],
+        "max": [
+          0.168,
+          0.125,
+          0.217
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/boots/gold.glb",
+      "bytes": 28052,
+      "meshes": 8,
+      "triangles": 576,
+      "bounds": {
+        "min": [
+          -0.168,
+          -0.003,
+          -0.07
+        ],
+        "max": [
+          0.168,
+          0.125,
+          0.217
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/jetpack_flames/flame_orange.glb",
+      "bytes": 15844,
+      "meshes": 4,
+      "triangles": 208,
+      "bounds": {
+        "min": [
+          -0.136,
+          -0.55,
+          -0.052
+        ],
+        "max": [
+          0.136,
+          -0.05,
+          0.052
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/jetpack_flames/flame_blue.glb",
+      "bytes": 15836,
+      "meshes": 4,
+      "triangles": 208,
+      "bounds": {
+        "min": [
+          -0.136,
+          -0.55,
+          -0.052
+        ],
+        "max": [
+          0.136,
+          -0.05,
+          0.052
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/jetpack_flames/flame_green.glb",
+      "bytes": 15912,
+      "meshes": 4,
+      "triangles": 208,
+      "bounds": {
+        "min": [
+          -0.136,
+          -0.55,
+          -0.052
+        ],
+        "max": [
+          0.136,
+          -0.05,
+          0.052
+        ]
+      }
+    },
+    {
+      "file": "Avatar/costumes/jetpack_flames/flame_pink.glb",
+      "bytes": 15908,
+      "meshes": 4,
+      "triangles": 208,
+      "bounds": {
+        "min": [
+          -0.136,
+          -0.55,
+          -0.052
+        ],
+        "max": [
+          0.136,
+          -0.05,
+          0.052
+        ]
+      }
+    }
+  ]
+}

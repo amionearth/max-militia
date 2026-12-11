@@ -1,0 +1,437 @@
+{
+ "note": "z forward, y up, metres; origin = grip (weapons) or base centre (pickups). Stats are NOT here: see data/weapons.json for gameplay numbers.",
+ "items": [
+  {
+   "id": "m93ba",
+   "name": "M93BA sniper rifle",
+   "slot": "primary",
+   "twoHanded": true,
+   "dualWield": false,
+   "lengthMetres": 1.386,
+   "muzzle": [
+    0,
+    0.055,
+    1.19
+   ],
+   "triangles": 1052,
+   "file": "models/m93ba.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "flame",
+   "name": "Flamethrower",
+   "slot": "primary",
+   "twoHanded": true,
+   "dualWield": false,
+   "lengthMetres": 0.916,
+   "muzzle": [
+    0,
+    0.065,
+    0.78
+   ],
+   "triangles": 1272,
+   "file": "models/flame.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "m14",
+   "name": "M14 marksman rifle",
+   "slot": "primary",
+   "twoHanded": true,
+   "dualWield": false,
+   "lengthMetres": 1.079,
+   "muzzle": [
+    0,
+    0.06,
+    0.91
+   ],
+   "triangles": 444,
+   "file": "models/m14.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "ak47",
+   "name": "AK-47",
+   "slot": "primary",
+   "twoHanded": true,
+   "dualWield": false,
+   "lengthMetres": 1.1,
+   "muzzle": [
+    0,
+    0.055,
+    0.93
+   ],
+   "triangles": 592,
+   "file": "models/ak47.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "tavor",
+   "name": "TAR-21 Tavor",
+   "slot": "primary",
+   "twoHanded": true,
+   "dualWield": false,
+   "lengthMetres": 0.828,
+   "muzzle": [
+    0,
+    0.075,
+    0.675
+   ],
+   "triangles": 444,
+   "file": "models/tavor.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "xm8",
+   "name": "XM8",
+   "slot": "primary",
+   "twoHanded": true,
+   "dualWield": false,
+   "lengthMetres": 0.874,
+   "muzzle": [
+    0,
+    0.065,
+    0.73
+   ],
+   "triangles": 536,
+   "file": "models/xm8.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "minigun",
+   "name": "Minigun",
+   "slot": "primary",
+   "twoHanded": true,
+   "dualWield": false,
+   "lengthMetres": 1.048,
+   "muzzle": [
+    0,
+    0,
+    1.02
+   ],
+   "triangles": 744,
+   "file": "models/minigun.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "smaw",
+   "name": "SMAW rocket launcher",
+   "slot": "primary",
+   "twoHanded": true,
+   "dualWield": false,
+   "lengthMetres": 0.892,
+   "muzzle": [
+    0,
+    0.1,
+    0.9
+   ],
+   "triangles": 668,
+   "file": "models/smaw.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "rg6",
+   "name": "RG-6 grenade launcher",
+   "slot": "primary",
+   "twoHanded": true,
+   "dualWield": false,
+   "lengthMetres": 0.788,
+   "muzzle": [
+    0,
+    0.04,
+    0.57
+   ],
+   "triangles": 536,
+   "file": "models/rg6.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "phasr",
+   "name": "PHASR laser rifle",
+   "slot": "primary",
+   "twoHanded": true,
+   "dualWield": false,
+   "lengthMetres": 0.8,
+   "muzzle": [
+    0,
+    0.05,
+    0.665
+   ],
+   "triangles": 248,
+   "file": "models/phasr.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "shotgun",
+   "name": "Pump shotgun",
+   "slot": "primary",
+   "twoHanded": true,
+   "dualWield": false,
+   "lengthMetres": 0.978,
+   "muzzle": [
+    0,
+    0.075,
+    0.79
+   ],
+   "triangles": 496,
+   "file": "models/shotgun.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "m16",
+   "name": "M16 assault rifle",
+   "slot": "primary",
+   "twoHanded": true,
+   "dualWield": false,
+   "lengthMetres": 0.973,
+   "muzzle": [
+    0,
+    0.065,
+    0.79
+   ],
+   "triangles": 496,
+   "file": "models/m16.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "sawgun",
+   "name": "Saw gun",
+   "slot": "primary",
+   "twoHanded": true,
+   "dualWield": false,
+   "lengthMetres": 0.692,
+   "muzzle": [
+    0,
+    0.065,
+    0.585
+   ],
+   "triangles": 688,
+   "file": "models/sawgun.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "tec9",
+   "name": "TEC-9",
+   "slot": "secondary",
+   "twoHanded": false,
+   "dualWield": true,
+   "lengthMetres": 0.418,
+   "muzzle": [
+    0,
+    0.065,
+    0.405
+   ],
+   "triangles": 364,
+   "file": "models/tec9.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "mp5",
+   "name": "MP5",
+   "slot": "secondary",
+   "twoHanded": false,
+   "dualWield": true,
+   "lengthMetres": 0.705,
+   "muzzle": [
+    0,
+    0.065,
+    0.53
+   ],
+   "triangles": 524,
+   "file": "models/mp5.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "uzi",
+   "name": "Uzi",
+   "slot": "primary",
+   "twoHanded": false,
+   "dualWield": true,
+   "lengthMetres": 0.576,
+   "muzzle": [
+    0,
+    0.085,
+    0.43
+   ],
+   "triangles": 332,
+   "file": "models/uzi.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "emp",
+   "name": "EMP weapon",
+   "slot": "secondary",
+   "twoHanded": false,
+   "dualWield": true,
+   "lengthMetres": 0.608,
+   "muzzle": [
+    0,
+    0.055,
+    0.56
+   ],
+   "triangles": 592,
+   "file": "models/emp.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "deagle",
+   "name": "Desert Eagle",
+   "slot": "secondary",
+   "twoHanded": false,
+   "dualWield": true,
+   "lengthMetres": 0.299,
+   "muzzle": [
+    0,
+    0.075,
+    0.305
+   ],
+   "triangles": 268,
+   "file": "models/deagle.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "magnum",
+   "name": "Magnum",
+   "slot": "secondary",
+   "twoHanded": false,
+   "dualWield": true,
+   "lengthMetres": 0.395,
+   "muzzle": [
+    0,
+    0.08,
+    0.345
+   ],
+   "triangles": 288,
+   "file": "models/magnum.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "gasnade",
+   "name": "Gas grenade",
+   "slot": "grenade",
+   "twoHanded": false,
+   "dualWield": false,
+   "lengthMetres": 0.09,
+   "muzzle": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 304,
+   "file": "models/gasnade.glb",
+   "origin": "centre of base / centre"
+  },
+  {
+   "id": "fragnade",
+   "name": "Frag grenade",
+   "slot": "grenade",
+   "twoHanded": false,
+   "dualWield": false,
+   "lengthMetres": 0.122,
+   "muzzle": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 972,
+   "file": "models/fragnade.glb",
+   "origin": "centre of base / centre"
+  },
+  {
+   "id": "empnade",
+   "name": "EMP grenade",
+   "slot": "grenade",
+   "twoHanded": false,
+   "dualWield": false,
+   "lengthMetres": 0.104,
+   "muzzle": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 360,
+   "file": "models/empnade.glb",
+   "origin": "centre of base / centre"
+  },
+  {
+   "id": "machete",
+   "name": "Machete",
+   "slot": "melee",
+   "twoHanded": false,
+   "dualWield": false,
+   "lengthMetres": 0.582,
+   "muzzle": [
+    0,
+    0,
+    0.6
+   ],
+   "triangles": 176,
+   "file": "models/machete.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "proxynad",
+   "name": "Proximity mine",
+   "slot": "grenade",
+   "twoHanded": false,
+   "dualWield": false,
+   "lengthMetres": 0.184,
+   "muzzle": [
+    0,
+    0,
+    0
+   ],
+   "triangles": 596,
+   "file": "models/proxynad.glb",
+   "origin": "centre of base / centre"
+  },
+  {
+   "id": "riot",
+   "name": "Riot shield",
+   "slot": "offhand",
+   "twoHanded": false,
+   "dualWield": false,
+   "lengthMetres": 0.243,
+   "muzzle": [
+    0,
+    0.05,
+    0.36
+   ],
+   "triangles": 120,
+   "file": "models/riot.glb",
+   "origin": "grip"
+  },
+  {
+   "id": "healthpack",
+   "name": "Health pack",
+   "slot": "pickup",
+   "twoHanded": false,
+   "dualWield": false,
+   "lengthMetres": 0.142,
+   "muzzle": [
+    0,
+    0.1,
+    0.07
+   ],
+   "triangles": 120,
+   "file": "models/healthpack.glb",
+   "origin": "centre of base / centre"
+  },
+  {
+   "id": "boosttank",
+   "name": "Boost tank",
+   "slot": "pickup",
+   "twoHanded": false,
+   "dualWield": false,
+   "lengthMetres": 0.23,
+   "muzzle": [
+    0,
+    0.46,
+    0
+   ],
+   "triangles": 328,
+   "file": "models/boosttank.glb",
+   "origin": "centre of base / centre"
+  }
+ ]
+}

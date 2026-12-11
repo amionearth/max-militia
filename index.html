@@ -3,22 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-    <meta name="theme-color" content="#0a0618" />
-    <meta name="description" content="MAX MILITIA: a fast low-poly jetpack arena shooter. Fly, shoot and outgun the practice dummy on the Outpost map." />
+    <meta name="theme-color" content="#697458" />
+    <meta name="description" content="MAX MILITIA: an original, bright low-poly 3D cartoon arena shooter with jetpack movement, multiplayer rooms and a field locker." />
+    <meta property="og:title" content="MAX MILITIA" />
+    <meta property="og:description" content="Take the high ground in a bright low-poly 3D arena shooter." />
+    <meta property="og:image" content="./assets/ui/share-1200x630.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>MAX MILITIA</title>
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/ui/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/ui/favicon-180.png" />
     <link rel="preload" href="./fonts/ManusCC0-Bold.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preload" href="./fonts/ManusCC0-Regular.ttf" as="font" type="font/ttf" crossorigin />
   </head>
   <body data-screen="boot">
-    <canvas id="game"></canvas>
-    <div id="ui"></div>
-    <div id="boot">
-      <div class="boot-card">
-        <img src="./favicon.svg" alt="" />
-        <h1>MAX MILITIA</h1>
-        <div class="track"><div id="boot-fill"></div></div>
-        <div id="boot-text">Loading…</div>
+    <canvas id="game" role="img" aria-label="MAX MILITIA 3D arena"></canvas>
+    <main id="ui" aria-label="MAX MILITIA game interface"></main>
+    <div id="boot" role="status" aria-live="polite" aria-label="Loading MAX MILITIA" aria-hidden="false">
+      <div class="boot-stage">
+        <img class="boot-art" src="./assets/ui/loading.png" alt="MAX MILITIA loading artwork" />
+        <div class="boot-card">
+          <h1 class="visually-hidden">MAX MILITIA</h1>
+          <div class="track" id="boot-track" role="progressbar" aria-label="Loading game assets" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="boot-fill"></div>
+          </div>
+          <div id="boot-text">Loading field operations…</div>
+        </div>
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>

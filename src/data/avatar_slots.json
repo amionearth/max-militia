@@ -1,5 +1,5 @@
 {
-  "_note": "Cosmetic-only catalog. IDs come from assest/avatar_slots.json; labels/colors are the MAX MILITIA V2 initial set built from primitives. Only IDs are ever stored or sent over the network.",
+  "_note": "Cosmetic-only catalog. IDs are the existing MAX MILITIA IDs; visual labels and colors now follow the V3 warm cartoon palette. Only IDs are stored or sent over the network.",
   "baseModel": "max_base_humanoid",
   "rules": { "cosmeticOnly": true, "teamColorAuto": true, "storage": "localStorage", "networkSends": "ids_only" },
   "slotOrder": ["skin", "head", "face", "torso", "legs", "boots", "jetpack_flame", "emote"],
@@ -20,52 +20,52 @@
       "options": [
         { "id": "none", "label": "Bare" },
         { "id": "cap", "label": "Team Cap" },
-        { "id": "helmet", "label": "Helmet", "color": "#4f5a8a" },
+        { "id": "helmet", "label": "Field Helmet", "color": "#697354" },
         { "id": "bandana", "label": "Bandana" },
-        { "id": "goggles", "label": "Goggles", "color": "#22e6ff" }
+        { "id": "goggles", "label": "Pilot Goggles", "color": "#b87936" }
       ]
     },
     "face": {
       "label": "Face",
       "options": [
-        { "id": "none", "label": "Plain" },
-        { "id": "skull_mask", "label": "Skull Mask", "color": "#e8e8f4" },
-        { "id": "gas_mask", "label": "Gas Mask", "color": "#3d4462" },
-        { "id": "visor", "label": "Visor", "color": "#59f3ff" }
+        { "id": "none", "label": "Friendly Face" },
+        { "id": "skull_mask", "label": "Skull Mask", "color": "#e8e2cd" },
+        { "id": "gas_mask", "label": "Gas Mask", "color": "#59634c" },
+        { "id": "visor", "label": "Tinted Visor", "color": "#c29655" }
       ]
     },
     "torso": {
       "label": "Torso",
       "options": [
         { "id": "tee", "label": "Team Tee" },
-        { "id": "camo_vest", "label": "Camo Vest", "color": "#4c6b3c" },
-        { "id": "hoodie", "label": "Hoodie", "color": "#5b5f7a" },
-        { "id": "armor_plate", "label": "Armor Plate", "color": "#39405e" }
+        { "id": "camo_vest", "label": "Field Vest", "color": "#68774c" },
+        { "id": "hoodie", "label": "Canvas Jacket", "color": "#766047" },
+        { "id": "armor_plate", "label": "Armor Plate", "color": "#656c62" }
       ]
     },
     "legs": {
       "label": "Legs",
       "options": [
-        { "id": "cargo", "label": "Cargo", "color": "#6f6a4a" },
-        { "id": "shorts", "label": "Shorts", "color": "#3b4a7a" },
-        { "id": "armored", "label": "Armored", "color": "#394060" }
+        { "id": "cargo", "label": "Cargo" },
+        { "id": "shorts", "label": "Field Shorts", "color": "#53624d" },
+        { "id": "armored", "label": "Knee Pads", "color": "#61594a" }
       ]
     },
     "boots": {
       "label": "Boots",
       "options": [
-        { "id": "standard", "label": "Standard", "color": "#14141c" },
-        { "id": "neon", "label": "Neon Soles", "color": "#22e6ff" },
-        { "id": "gold", "label": "Gold", "color": "#ffc83d" }
+        { "id": "standard", "label": "Standard", "color": "#353a32" },
+        { "id": "neon", "label": "Trail Trim", "color": "#9ba66d" },
+        { "id": "gold", "label": "Brass Buckles", "color": "#b88742" }
       ]
     },
     "jetpack_flame": {
       "label": "Jet Flame",
       "options": [
-        { "id": "orange", "label": "Ember", "color": "#ff8a2a", "core": "#fff3b0" },
-        { "id": "blue", "label": "Ion", "color": "#3b8cff", "core": "#c8f6ff" },
-        { "id": "green", "label": "Toxin", "color": "#4dff7a", "core": "#eaffc8" },
-        { "id": "pink", "label": "Plasma", "color": "#ff2fb8", "core": "#ffd2f0" }
+        { "id": "orange", "label": "Ember", "color": "#d77d32", "core": "#f3d18a" },
+        { "id": "blue", "label": "Sky Blue", "color": "#6c9db0", "core": "#d1e2cb" },
+        { "id": "green", "label": "Sage", "color": "#82945a", "core": "#e0d995" },
+        { "id": "pink", "label": "Copper", "color": "#bb694f", "core": "#f1c18a" }
       ]
     },
     "emote": {
@@ -78,7 +78,7 @@
     }
   },
   "defaults": {
-    "skin": "tone1", "head": "cap", "face": "visor", "torso": "tee", "legs": "cargo",
+    "skin": "tone1", "head": "cap", "face": "none", "torso": "tee", "legs": "cargo",
     "boots": "standard", "jetpack_flame": "orange", "emote": "wave"
   }
 }

@@ -1,0 +1,1601 @@
+{
+ "version": 2,
+ "units": "metres",
+ "up": "Y",
+ "forward": "+Z",
+ "heightMetres": 1.45,
+ "note": "Rigid-hierarchy avatar (no skin weights). Animate by rotating the named pivot nodes. Fixed body meshes are named body__<pivot>; swappable cosmetic meshes are named item__<slot>__<item>. (Double underscore is used because Three.js GLTFLoader strips colon and dot characters from node names.)",
+ "pivots": [
+  "hips",
+  "spine",
+  "head",
+  "aim",
+  "mount_rightHand",
+  "mount_leftHand",
+  "shoulder_R",
+  "upperArm_R",
+  "forearm_R",
+  "shoulder_L",
+  "upperArm_L",
+  "forearm_L",
+  "hip_R",
+  "knee_R",
+  "ankle_R",
+  "hip_L",
+  "knee_L",
+  "ankle_L",
+  "jetpack"
+ ],
+ "pivotRotationAxes": "rotate around local X for swings; arms and legs hang down along -Y from their pivot; weapons mount at mount_rightHand / mount_leftHand (weapon origin = grip)",
+ "slots": {
+  "eyes": [
+   "slit",
+   "angry",
+   "wide",
+   "happy",
+   "tired",
+   "x_eyes"
+  ],
+  "face": [
+   "none",
+   "stubble",
+   "mustache",
+   "handlebar",
+   "goatee",
+   "beard_full",
+   "scar",
+   "warpaint",
+   "eyepatch",
+   "skull_mask",
+   "gas_mask",
+   "ninja_mask",
+   "bandana_face",
+   "bandage"
+  ],
+  "head": [
+   "none",
+   "crew_cut",
+   "mohawk",
+   "afro",
+   "long_hair",
+   "ponytail",
+   "spiky",
+   "slicked",
+   "bun",
+   "pompadour",
+   "army_helmet",
+   "cap",
+   "beanie",
+   "headband",
+   "bandana",
+   "cowboy_hat",
+   "pirate_hat",
+   "viking_helmet",
+   "santa_hat",
+   "crown",
+   "hardhat",
+   "headphones",
+   "chef_hat",
+   "top_hat",
+   "knight_helmet",
+   "astronaut_helmet"
+  ],
+  "body": [
+   "bare",
+   "tank_top",
+   "tee",
+   "camo_shirt",
+   "jacket_open",
+   "hoodie",
+   "vest_open",
+   "plate_carrier",
+   "bandolier_cross",
+   "armor_chest",
+   "ninja_top",
+   "pirate_shirt",
+   "knight_armor",
+   "santa_coat",
+   "chef_coat",
+   "astronaut_suit"
+  ],
+  "bottoms": [
+   "briefs",
+   "shorts_camo",
+   "shorts_cargo",
+   "jeans",
+   "camo_pants",
+   "sweatpants",
+   "kilt",
+   "armored_pants",
+   "ninja_pants",
+   "santa_pants",
+   "astronaut_pants"
+  ],
+  "boots": [
+   "combat",
+   "military",
+   "sneakers",
+   "gold",
+   "cowboy",
+   "rain",
+   "sandals",
+   "moon"
+  ],
+  "gloves": [
+   "fingerless",
+   "bare",
+   "boxing",
+   "gauntlet",
+   "mitten"
+  ],
+  "accessories": [
+   "sunglasses",
+   "round_glasses",
+   "goggles_forehead",
+   "scarf",
+   "dog_tags",
+   "shoulder_pads",
+   "pouch_belt",
+   "thigh_holster",
+   "elbow_pads",
+   "wristbands",
+   "cape",
+   "medals",
+   "headset_mic",
+   "bandana_neck",
+   "tool_belt",
+   "necklace_skull"
+  ],
+  "flame": [
+   "orange",
+   "blue",
+   "green",
+   "pink"
+  ]
+ },
+ "defaultLoadout": {
+  "skin": 0,
+  "hairColor": "#2b2420",
+  "primary": "#c0392b",
+  "secondary": "#2d3b52",
+  "eyes": "slit",
+  "face": "none",
+  "head": "none",
+  "body": "bare",
+  "bottoms": "briefs",
+  "boots": "combat",
+  "gloves": "fingerless",
+  "accessories": [],
+  "flame": "orange"
+ },
+ "tintableMaterials": {
+  "skin": "material.name === \"skin\" (set .color from the skin tone list)",
+  "primary": "#c0392b",
+  "secondary": "#2d3b52",
+  "hair": "#2b2420"
+ },
+ "skinTones": [
+  "#D9CBC0",
+  "#E9C9A9",
+  "#D2A67E",
+  "#B07C58",
+  "#80553A",
+  "#5A3A28"
+ ],
+ "swapRule": "To equip item X in slot S: read metadata, not names: every swappable mesh has userData { slot, item } (slot is \"acc\" for accessories). To equip item X in slot S: remove every mesh whose userData.slot === S (for accessories remove only the one with the same userData.item), then for each child \"attach\" node of the part node (userData.slot/item identify the part, child userData.pivot is the pivot name) add clones of its meshes to the pivot with that name. Node names are also set (item__<slot>__<item>, attach__<pivot>__<slot>__<item>) but Three.js GLTFLoader may append a numeric suffix to duplicate names, so use userData.",
+ "muscles": "Node group named \"muscles\" under spine; hide it when the equipped body item has hidesMuscles = true.",
+ "outfits": {
+  "base": {
+   "loadout": {
+    "eyes": "slit",
+    "face": "none",
+    "head": "none",
+    "body": "bare",
+    "bottoms": "briefs",
+    "boots": "combat",
+    "gloves": "fingerless",
+    "accessories": [],
+    "skin": 0,
+    "hairColor": "#2b2420",
+    "primary": "#c0392b",
+    "secondary": "#2d3b52",
+    "flame": "orange"
+   },
+   "triangles": 2408,
+   "file": "base_body.glb",
+   "nodeInAllCostumes": "outfit_base"
+  },
+  "soldier": {
+   "loadout": {
+    "eyes": "angry",
+    "face": "beard_full",
+    "head": "army_helmet",
+    "body": "bandolier_cross",
+    "bottoms": "shorts_camo",
+    "boots": "combat",
+    "gloves": "fingerless",
+    "accessories": [],
+    "skin": 2,
+    "hairColor": "#2b1d14",
+    "primary": "#c0392b",
+    "secondary": "#2d3b52",
+    "flame": "orange"
+   },
+   "triangles": 3442,
+   "file": "avatars/outfit_soldier.glb",
+   "nodeInAllCostumes": "outfit_soldier"
+  },
+  "commando": {
+   "loadout": {
+    "eyes": "angry",
+    "face": "warpaint",
+    "head": "headband",
+    "body": "plate_carrier",
+    "bottoms": "camo_pants",
+    "boots": "military",
+    "gloves": "fingerless",
+    "accessories": [
+     "dog_tags",
+     "pouch_belt"
+    ],
+    "skin": 0,
+    "hairColor": "#2b2420",
+    "primary": "#c0392b",
+    "secondary": "#2d3b52",
+    "flame": "orange"
+   },
+   "triangles": 3360,
+   "file": "avatars/outfit_commando.glb",
+   "nodeInAllCostumes": "outfit_commando"
+  },
+  "ninja": {
+   "loadout": {
+    "eyes": "angry",
+    "face": "ninja_mask",
+    "head": "headband",
+    "body": "ninja_top",
+    "bottoms": "ninja_pants",
+    "boots": "combat",
+    "gloves": "bare",
+    "accessories": [],
+    "skin": 0,
+    "hairColor": "#2b2420",
+    "primary": "#c0392b",
+    "secondary": "#2d3b52",
+    "flame": "orange"
+   },
+   "triangles": 3088,
+   "file": "avatars/outfit_ninja.glb",
+   "nodeInAllCostumes": "outfit_ninja"
+  },
+  "pirate": {
+   "loadout": {
+    "eyes": "angry",
+    "face": "eyepatch",
+    "head": "pirate_hat",
+    "body": "bandolier_cross",
+    "bottoms": "jeans",
+    "boots": "cowboy",
+    "gloves": "fingerless",
+    "accessories": [
+     "bandana_neck",
+     "wristbands"
+    ],
+    "skin": 3,
+    "hairColor": "#2b2420",
+    "primary": "#c0392b",
+    "secondary": "#6b4423",
+    "flame": "orange"
+   },
+   "triangles": 3250,
+   "file": "avatars/outfit_pirate.glb",
+   "nodeInAllCostumes": "outfit_pirate"
+  },
+  "viking": {
+   "loadout": {
+    "eyes": "slit",
+    "face": "beard_full",
+    "head": "viking_helmet",
+    "body": "armor_chest",
+    "bottoms": "kilt",
+    "boots": "combat",
+    "gloves": "fingerless",
+    "accessories": [
+     "shoulder_pads"
+    ],
+    "skin": 1,
+    "hairColor": "#b0702d",
+    "primary": "#c0392b",
+    "secondary": "#2d3b52",
+    "flame": "orange"
+   },
+   "triangles": 3382,
+   "file": "avatars/outfit_viking.glb",
+   "nodeInAllCostumes": "outfit_viking"
+  },
+  "astronaut": {
+   "loadout": {
+    "eyes": "slit",
+    "face": "none",
+    "head": "astronaut_helmet",
+    "body": "astronaut_suit",
+    "bottoms": "astronaut_pants",
+    "boots": "moon",
+    "gloves": "mitten",
+    "accessories": [],
+    "skin": 0,
+    "hairColor": "#2b2420",
+    "primary": "#c0392b",
+    "secondary": "#2d3b52",
+    "flame": "orange"
+   },
+   "triangles": 3300,
+   "file": "avatars/outfit_astronaut.glb",
+   "nodeInAllCostumes": "outfit_astronaut"
+  },
+  "cowboy": {
+   "loadout": {
+    "eyes": "slit",
+    "face": "mustache",
+    "head": "cowboy_hat",
+    "body": "vest_open",
+    "bottoms": "jeans",
+    "boots": "cowboy",
+    "gloves": "bare",
+    "accessories": [
+     "bandana_neck",
+     "thigh_holster"
+    ],
+    "skin": 2,
+    "hairColor": "#4a3220",
+    "primary": "#c0392b",
+    "secondary": "#2d3b52",
+    "flame": "orange"
+   },
+   "triangles": 3170,
+   "file": "avatars/outfit_cowboy.glb",
+   "nodeInAllCostumes": "outfit_cowboy"
+  },
+  "boxer": {
+   "loadout": {
+    "eyes": "angry",
+    "face": "none",
+    "head": "none",
+    "body": "bare",
+    "bottoms": "shorts_cargo",
+    "boots": "sneakers",
+    "gloves": "boxing",
+    "accessories": [
+     "wristbands"
+    ],
+    "skin": 3,
+    "hairColor": "#2b2420",
+    "primary": "#c0392b",
+    "secondary": "#2d3b52",
+    "flame": "orange"
+   },
+   "triangles": 2456,
+   "file": "avatars/outfit_boxer.glb",
+   "nodeInAllCostumes": "outfit_boxer"
+  },
+  "chef": {
+   "loadout": {
+    "eyes": "happy",
+    "face": "mustache",
+    "head": "chef_hat",
+    "body": "chef_coat",
+    "bottoms": "jeans",
+    "boots": "sneakers",
+    "gloves": "bare",
+    "accessories": [],
+    "skin": 0,
+    "hairColor": "#2b2420",
+    "primary": "#c0392b",
+    "secondary": "#2d3b52",
+    "flame": "orange"
+   },
+   "triangles": 3480,
+   "file": "avatars/outfit_chef.glb",
+   "nodeInAllCostumes": "outfit_chef"
+  },
+  "santa": {
+   "loadout": {
+    "eyes": "happy",
+    "face": "beard_full",
+    "head": "santa_hat",
+    "body": "santa_coat",
+    "bottoms": "santa_pants",
+    "boots": "combat",
+    "gloves": "mitten",
+    "accessories": [],
+    "skin": 0,
+    "hairColor": "#ECE9E2",
+    "primary": "#c0392b",
+    "secondary": "#2d3b52",
+    "flame": "orange"
+   },
+   "triangles": 3540,
+   "file": "avatars/outfit_santa.glb",
+   "nodeInAllCostumes": "outfit_santa"
+  },
+  "knight": {
+   "loadout": {
+    "eyes": "slit",
+    "face": "none",
+    "head": "knight_helmet",
+    "body": "knight_armor",
+    "bottoms": "armored_pants",
+    "boots": "combat",
+    "gloves": "gauntlet",
+    "accessories": [
+     "cape",
+     "shoulder_pads"
+    ],
+    "skin": 0,
+    "hairColor": "#2b2420",
+    "primary": "#2f7bff",
+    "secondary": "#2d3b52",
+    "flame": "orange"
+   },
+   "triangles": 3638,
+   "file": "avatars/outfit_knight.glb",
+   "nodeInAllCostumes": "outfit_knight"
+  },
+  "punk": {
+   "loadout": {
+    "eyes": "angry",
+    "face": "none",
+    "head": "mohawk",
+    "body": "jacket_open",
+    "bottoms": "jeans",
+    "boots": "combat",
+    "gloves": "fingerless",
+    "accessories": [
+     "sunglasses",
+     "wristbands"
+    ],
+    "skin": 0,
+    "hairColor": "#e04a8a",
+    "primary": "#1E1E1E",
+    "secondary": "#2d3b52",
+    "flame": "orange"
+   },
+   "triangles": 3260,
+   "file": "avatars/outfit_punk.glb",
+   "nodeInAllCostumes": "outfit_punk"
+  },
+  "hero": {
+   "loadout": {
+    "eyes": "angry",
+    "face": "none",
+    "head": "spiky",
+    "body": "tank_top",
+    "bottoms": "sweatpants",
+    "boots": "sneakers",
+    "gloves": "boxing",
+    "accessories": [
+     "cape",
+     "headset_mic"
+    ],
+    "skin": 0,
+    "hairColor": "#f2c94c",
+    "primary": "#2f7bff",
+    "secondary": "#2d3b52",
+    "flame": "orange"
+   },
+   "triangles": 3340,
+   "file": "avatars/outfit_hero.glb",
+   "nodeInAllCostumes": "outfit_hero"
+  }
+ },
+ "items": {
+  "eyes:slit": {
+   "slot": "eyes",
+   "id": "slit",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__eyes__"
+  },
+  "eyes:angry": {
+   "slot": "eyes",
+   "id": "angry",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__eyes__"
+  },
+  "eyes:wide": {
+   "slot": "eyes",
+   "id": "wide",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 4,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__eyes__"
+  },
+  "eyes:happy": {
+   "slot": "eyes",
+   "id": "happy",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__eyes__"
+  },
+  "eyes:tired": {
+   "slot": "eyes",
+   "id": "tired",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 4,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__eyes__"
+  },
+  "eyes:x_eyes": {
+   "slot": "eyes",
+   "id": "x_eyes",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 4,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__eyes__"
+  },
+  "face:none": {
+   "slot": "face",
+   "id": "none",
+   "attachTo": [],
+   "meshes": 0,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__face__"
+  },
+  "face:stubble": {
+   "slot": "face",
+   "id": "stubble",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 1,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__face__"
+  },
+  "face:mustache": {
+   "slot": "face",
+   "id": "mustache",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__face__"
+  },
+  "face:handlebar": {
+   "slot": "face",
+   "id": "handlebar",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 4,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__face__"
+  },
+  "face:goatee": {
+   "slot": "face",
+   "id": "goatee",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__face__"
+  },
+  "face:beard_full": {
+   "slot": "face",
+   "id": "beard_full",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__face__"
+  },
+  "face:scar": {
+   "slot": "face",
+   "id": "scar",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 4,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__face__"
+  },
+  "face:warpaint": {
+   "slot": "face",
+   "id": "warpaint",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 4,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__face__"
+  },
+  "face:eyepatch": {
+   "slot": "face",
+   "id": "eyepatch",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__face__"
+  },
+  "face:skull_mask": {
+   "slot": "face",
+   "id": "skull_mask",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 10,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__face__"
+  },
+  "face:gas_mask": {
+   "slot": "face",
+   "id": "gas_mask",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 4,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__face__"
+  },
+  "face:ninja_mask": {
+   "slot": "face",
+   "id": "ninja_mask",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 1,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__face__"
+  },
+  "face:bandana_face": {
+   "slot": "face",
+   "id": "bandana_face",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__face__"
+  },
+  "face:bandage": {
+   "slot": "face",
+   "id": "bandage",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__face__"
+  },
+  "head:none": {
+   "slot": "head",
+   "id": "none",
+   "attachTo": [],
+   "meshes": 0,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:crew_cut": {
+   "slot": "head",
+   "id": "crew_cut",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 1,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:mohawk": {
+   "slot": "head",
+   "id": "mohawk",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 8,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:afro": {
+   "slot": "head",
+   "id": "afro",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 1,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:long_hair": {
+   "slot": "head",
+   "id": "long_hair",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 4,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:ponytail": {
+   "slot": "head",
+   "id": "ponytail",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 5,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:spiky": {
+   "slot": "head",
+   "id": "spiky",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 11,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:slicked": {
+   "slot": "head",
+   "id": "slicked",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:bun": {
+   "slot": "head",
+   "id": "bun",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:pompadour": {
+   "slot": "head",
+   "id": "pompadour",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:army_helmet": {
+   "slot": "head",
+   "id": "army_helmet",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 17,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:cap": {
+   "slot": "head",
+   "id": "cap",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:beanie": {
+   "slot": "head",
+   "id": "beanie",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:headband": {
+   "slot": "head",
+   "id": "headband",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:bandana": {
+   "slot": "head",
+   "id": "bandana",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:cowboy_hat": {
+   "slot": "head",
+   "id": "cowboy_hat",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 4,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:pirate_hat": {
+   "slot": "head",
+   "id": "pirate_hat",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 4,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:viking_helmet": {
+   "slot": "head",
+   "id": "viking_helmet",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 7,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:santa_hat": {
+   "slot": "head",
+   "id": "santa_hat",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:crown": {
+   "slot": "head",
+   "id": "crown",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 11,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:hardhat": {
+   "slot": "head",
+   "id": "hardhat",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:headphones": {
+   "slot": "head",
+   "id": "headphones",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:chef_hat": {
+   "slot": "head",
+   "id": "chef_hat",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:top_hat": {
+   "slot": "head",
+   "id": "top_hat",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:knight_helmet": {
+   "slot": "head",
+   "id": "knight_helmet",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 4,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "head:astronaut_helmet": {
+   "slot": "head",
+   "id": "astronaut_helmet",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__head__"
+  },
+  "body:bare": {
+   "slot": "body",
+   "id": "bare",
+   "attachTo": [],
+   "meshes": 0,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__body__"
+  },
+  "body:tank_top": {
+   "slot": "body",
+   "id": "tank_top",
+   "attachTo": [
+    "spine"
+   ],
+   "meshes": 1,
+   "hidesMuscles": true,
+   "replacesPrefix": "item__body__"
+  },
+  "body:tee": {
+   "slot": "body",
+   "id": "tee",
+   "attachTo": [
+    "spine",
+    "upperArm_R",
+    "upperArm_L"
+   ],
+   "meshes": 3,
+   "hidesMuscles": true,
+   "replacesPrefix": "item__body__"
+  },
+  "body:camo_shirt": {
+   "slot": "body",
+   "id": "camo_shirt",
+   "attachTo": [
+    "spine",
+    "upperArm_R",
+    "upperArm_L"
+   ],
+   "meshes": 19,
+   "hidesMuscles": true,
+   "replacesPrefix": "item__body__"
+  },
+  "body:jacket_open": {
+   "slot": "body",
+   "id": "jacket_open",
+   "attachTo": [
+    "spine",
+    "upperArm_R",
+    "upperArm_L",
+    "forearm_R",
+    "forearm_L"
+   ],
+   "meshes": 8,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__body__"
+  },
+  "body:hoodie": {
+   "slot": "body",
+   "id": "hoodie",
+   "attachTo": [
+    "spine",
+    "upperArm_R",
+    "upperArm_L",
+    "forearm_R",
+    "forearm_L"
+   ],
+   "meshes": 9,
+   "hidesMuscles": true,
+   "replacesPrefix": "item__body__"
+  },
+  "body:vest_open": {
+   "slot": "body",
+   "id": "vest_open",
+   "attachTo": [
+    "spine"
+   ],
+   "meshes": 5,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__body__"
+  },
+  "body:plate_carrier": {
+   "slot": "body",
+   "id": "plate_carrier",
+   "attachTo": [
+    "spine"
+   ],
+   "meshes": 6,
+   "hidesMuscles": true,
+   "replacesPrefix": "item__body__"
+  },
+  "body:bandolier_cross": {
+   "slot": "body",
+   "id": "bandolier_cross",
+   "attachTo": [
+    "spine"
+   ],
+   "meshes": 11,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__body__"
+  },
+  "body:armor_chest": {
+   "slot": "body",
+   "id": "armor_chest",
+   "attachTo": [
+    "spine"
+   ],
+   "meshes": 6,
+   "hidesMuscles": true,
+   "replacesPrefix": "item__body__"
+  },
+  "body:ninja_top": {
+   "slot": "body",
+   "id": "ninja_top",
+   "attachTo": [
+    "spine",
+    "upperArm_R",
+    "upperArm_L",
+    "forearm_R",
+    "forearm_L"
+   ],
+   "meshes": 7,
+   "hidesMuscles": true,
+   "replacesPrefix": "item__body__"
+  },
+  "body:pirate_shirt": {
+   "slot": "body",
+   "id": "pirate_shirt",
+   "attachTo": [
+    "spine",
+    "upperArm_R",
+    "forearm_R",
+    "upperArm_L",
+    "forearm_L"
+   ],
+   "meshes": 10,
+   "hidesMuscles": true,
+   "replacesPrefix": "item__body__"
+  },
+  "body:knight_armor": {
+   "slot": "body",
+   "id": "knight_armor",
+   "attachTo": [
+    "spine",
+    "upperArm_R",
+    "shoulder_R",
+    "forearm_R",
+    "upperArm_L",
+    "shoulder_L",
+    "forearm_L"
+   ],
+   "meshes": 8,
+   "hidesMuscles": true,
+   "replacesPrefix": "item__body__"
+  },
+  "body:santa_coat": {
+   "slot": "body",
+   "id": "santa_coat",
+   "attachTo": [
+    "spine",
+    "upperArm_R",
+    "upperArm_L",
+    "forearm_R",
+    "forearm_L"
+   ],
+   "meshes": 10,
+   "hidesMuscles": true,
+   "replacesPrefix": "item__body__"
+  },
+  "body:chef_coat": {
+   "slot": "body",
+   "id": "chef_coat",
+   "attachTo": [
+    "spine",
+    "upperArm_R",
+    "upperArm_L",
+    "forearm_R",
+    "forearm_L"
+   ],
+   "meshes": 11,
+   "hidesMuscles": true,
+   "replacesPrefix": "item__body__"
+  },
+  "body:astronaut_suit": {
+   "slot": "body",
+   "id": "astronaut_suit",
+   "attachTo": [
+    "spine",
+    "upperArm_R",
+    "upperArm_L",
+    "forearm_R",
+    "forearm_L"
+   ],
+   "meshes": 10,
+   "hidesMuscles": true,
+   "replacesPrefix": "item__body__"
+  },
+  "bottoms:briefs": {
+   "slot": "bottoms",
+   "id": "briefs",
+   "attachTo": [
+    "hips",
+    "hip_R",
+    "hip_L"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__bottoms__"
+  },
+  "bottoms:shorts_camo": {
+   "slot": "bottoms",
+   "id": "shorts_camo",
+   "attachTo": [
+    "hips",
+    "hip_R",
+    "hip_L"
+   ],
+   "meshes": 15,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__bottoms__"
+  },
+  "bottoms:shorts_cargo": {
+   "slot": "bottoms",
+   "id": "shorts_cargo",
+   "attachTo": [
+    "hips",
+    "hip_R",
+    "hip_L"
+   ],
+   "meshes": 5,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__bottoms__"
+  },
+  "bottoms:jeans": {
+   "slot": "bottoms",
+   "id": "jeans",
+   "attachTo": [
+    "hips",
+    "hip_R",
+    "hip_L",
+    "knee_R",
+    "knee_L"
+   ],
+   "meshes": 8,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__bottoms__"
+  },
+  "bottoms:camo_pants": {
+   "slot": "bottoms",
+   "id": "camo_pants",
+   "attachTo": [
+    "hips",
+    "hip_R",
+    "hip_L",
+    "knee_R",
+    "knee_L"
+   ],
+   "meshes": 21,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__bottoms__"
+  },
+  "bottoms:sweatpants": {
+   "slot": "bottoms",
+   "id": "sweatpants",
+   "attachTo": [
+    "hips",
+    "hip_R",
+    "hip_L",
+    "knee_R",
+    "knee_L"
+   ],
+   "meshes": 7,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__bottoms__"
+  },
+  "bottoms:kilt": {
+   "slot": "bottoms",
+   "id": "kilt",
+   "attachTo": [
+    "hips"
+   ],
+   "meshes": 7,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__bottoms__"
+  },
+  "bottoms:armored_pants": {
+   "slot": "bottoms",
+   "id": "armored_pants",
+   "attachTo": [
+    "hips",
+    "hip_R",
+    "hip_L",
+    "knee_R",
+    "knee_L"
+   ],
+   "meshes": 9,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__bottoms__"
+  },
+  "bottoms:ninja_pants": {
+   "slot": "bottoms",
+   "id": "ninja_pants",
+   "attachTo": [
+    "hips",
+    "hip_R",
+    "hip_L",
+    "knee_R",
+    "knee_L"
+   ],
+   "meshes": 7,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__bottoms__"
+  },
+  "bottoms:santa_pants": {
+   "slot": "bottoms",
+   "id": "santa_pants",
+   "attachTo": [
+    "hips",
+    "hip_R",
+    "hip_L",
+    "knee_R",
+    "knee_L"
+   ],
+   "meshes": 9,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__bottoms__"
+  },
+  "bottoms:astronaut_pants": {
+   "slot": "bottoms",
+   "id": "astronaut_pants",
+   "attachTo": [
+    "hips",
+    "hip_R",
+    "hip_L",
+    "knee_R",
+    "knee_L"
+   ],
+   "meshes": 9,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__bottoms__"
+  },
+  "boots:combat": {
+   "slot": "boots",
+   "id": "combat",
+   "attachTo": [
+    "ankle_R",
+    "ankle_L"
+   ],
+   "meshes": 6,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__boots__"
+  },
+  "boots:military": {
+   "slot": "boots",
+   "id": "military",
+   "attachTo": [
+    "ankle_R",
+    "ankle_L"
+   ],
+   "meshes": 6,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__boots__"
+  },
+  "boots:sneakers": {
+   "slot": "boots",
+   "id": "sneakers",
+   "attachTo": [
+    "ankle_R",
+    "ankle_L"
+   ],
+   "meshes": 8,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__boots__"
+  },
+  "boots:gold": {
+   "slot": "boots",
+   "id": "gold",
+   "attachTo": [
+    "ankle_R",
+    "ankle_L"
+   ],
+   "meshes": 6,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__boots__"
+  },
+  "boots:cowboy": {
+   "slot": "boots",
+   "id": "cowboy",
+   "attachTo": [
+    "ankle_R",
+    "ankle_L"
+   ],
+   "meshes": 8,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__boots__"
+  },
+  "boots:rain": {
+   "slot": "boots",
+   "id": "rain",
+   "attachTo": [
+    "ankle_R",
+    "ankle_L"
+   ],
+   "meshes": 6,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__boots__"
+  },
+  "boots:sandals": {
+   "slot": "boots",
+   "id": "sandals",
+   "attachTo": [
+    "ankle_R",
+    "ankle_L"
+   ],
+   "meshes": 8,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__boots__"
+  },
+  "boots:moon": {
+   "slot": "boots",
+   "id": "moon",
+   "attachTo": [
+    "ankle_R",
+    "ankle_L"
+   ],
+   "meshes": 6,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__boots__"
+  },
+  "gloves:fingerless": {
+   "slot": "gloves",
+   "id": "fingerless",
+   "attachTo": [
+    "forearm_R",
+    "forearm_L"
+   ],
+   "meshes": 14,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__gloves__"
+  },
+  "gloves:bare": {
+   "slot": "gloves",
+   "id": "bare",
+   "attachTo": [
+    "forearm_R",
+    "forearm_L"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__gloves__"
+  },
+  "gloves:boxing": {
+   "slot": "gloves",
+   "id": "boxing",
+   "attachTo": [
+    "forearm_R",
+    "forearm_L"
+   ],
+   "meshes": 4,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__gloves__"
+  },
+  "gloves:gauntlet": {
+   "slot": "gloves",
+   "id": "gauntlet",
+   "attachTo": [
+    "forearm_R",
+    "forearm_L"
+   ],
+   "meshes": 10,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__gloves__"
+  },
+  "gloves:mitten": {
+   "slot": "gloves",
+   "id": "mitten",
+   "attachTo": [
+    "forearm_R",
+    "forearm_L"
+   ],
+   "meshes": 4,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__gloves__"
+  },
+  "accessories:sunglasses": {
+   "slot": "accessories",
+   "id": "sunglasses",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:round_glasses": {
+   "slot": "accessories",
+   "id": "round_glasses",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:goggles_forehead": {
+   "slot": "accessories",
+   "id": "goggles_forehead",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:scarf": {
+   "slot": "accessories",
+   "id": "scarf",
+   "attachTo": [
+    "spine"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:dog_tags": {
+   "slot": "accessories",
+   "id": "dog_tags",
+   "attachTo": [
+    "spine"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:shoulder_pads": {
+   "slot": "accessories",
+   "id": "shoulder_pads",
+   "attachTo": [
+    "shoulder_R",
+    "shoulder_L"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:pouch_belt": {
+   "slot": "accessories",
+   "id": "pouch_belt",
+   "attachTo": [
+    "spine"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:thigh_holster": {
+   "slot": "accessories",
+   "id": "thigh_holster",
+   "attachTo": [
+    "hip_R"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:elbow_pads": {
+   "slot": "accessories",
+   "id": "elbow_pads",
+   "attachTo": [
+    "upperArm_R",
+    "upperArm_L"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:wristbands": {
+   "slot": "accessories",
+   "id": "wristbands",
+   "attachTo": [
+    "forearm_R",
+    "forearm_L"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:cape": {
+   "slot": "accessories",
+   "id": "cape",
+   "attachTo": [
+    "spine"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:medals": {
+   "slot": "accessories",
+   "id": "medals",
+   "attachTo": [
+    "spine"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:headset_mic": {
+   "slot": "accessories",
+   "id": "headset_mic",
+   "attachTo": [
+    "head"
+   ],
+   "meshes": 4,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:bandana_neck": {
+   "slot": "accessories",
+   "id": "bandana_neck",
+   "attachTo": [
+    "spine"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:tool_belt": {
+   "slot": "accessories",
+   "id": "tool_belt",
+   "attachTo": [
+    "spine"
+   ],
+   "meshes": 3,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  },
+  "accessories:necklace_skull": {
+   "slot": "accessories",
+   "id": "necklace_skull",
+   "attachTo": [
+    "spine"
+   ],
+   "meshes": 2,
+   "hidesMuscles": false,
+   "replacesPrefix": "item__acc__"
+  }
+ },
+ "files": {
+  "base": "base_body.glb",
+  "allOutfits": "all_costumes.glb (top-level nodes named outfit_<name>)",
+  "parts": "costume_parts.glb (top-level nodes named part__<slot>__<item>)",
+  "perOutfit": "avatars/outfit_<name>.glb"
+ }
+}

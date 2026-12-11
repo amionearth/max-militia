@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
   "title": "MAX MILITIA",
-  "description": "A fast low-poly neon jetpack arena shooter. Fly the Outpost, burn your fuel in bursts and light up the practice dummy with an Uzi or Desert Eagle.",
+  "description": "A bright, chunky 3D cartoon-military arena shooter. Customize a chibi field soldier, jetpack across Pinewatch Ridge, and play practice or private team rooms with six original weapons and three grenade types.",
   "defaultCaptions": {
-    "x": "MAX MILITIA: jetpack gunfights in a neon low-poly outpost. Play it in your browser.",
-    "facebook": "MAX MILITIA is a fan-made, browser-based jetpack arena shooter with a neon low-poly look. Jump in and try the Outpost practice range.",
-    "reddit": "MAX MILITIA - a fan-made 3D browser jetpack arena shooter (Milestone 1: Outpost arena, Uzi, Desert Eagle, practice dummy)",
-    "discord": "MAX MILITIA: neon jetpack arena shooter in your browser. Fan-made, not affiliated with Appsomniacs or Miniclip."
+    "x": "MAX MILITIA: low-poly jetpack skirmishes across Pinewatch Ridge. Pick your field gear and jump in.",
+    "facebook": "MAX MILITIA is an original, fan-made 3D browser arena shooter with cartoon soldiers, jetpack movement and private team rooms.",
+    "reddit": "MAX MILITIA V3 — Pinewatch Ridge, a chunky low-poly cartoon-military look, customization, six weapons and three grenade types.",
+    "discord": "MAX MILITIA: jetpack arena skirmishes on Pinewatch Ridge. Fan-made and not affiliated with Appsomniacs or Miniclip."
   },
   "assets": {
     "favicon": "assets/share/favicon.png"

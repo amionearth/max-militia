@@ -1,0 +1,491 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-11T02:30:35.448Z",
+  "sourceRoots": {
+    "v2": "3D Assets/MAX_MILITIA_GAME_ASSETS_V2",
+    "outpost": "3D Assets/MAX_MILITIA_MAP_OUTPOST",
+    "ui": "assets"
+  },
+  "costumeIds": [
+    "eyes:slit",
+    "eyes:angry",
+    "eyes:wide",
+    "eyes:happy",
+    "eyes:tired",
+    "eyes:x_eyes",
+    "face:none",
+    "face:stubble",
+    "face:mustache",
+    "face:handlebar",
+    "face:goatee",
+    "face:beard_full",
+    "face:scar",
+    "face:warpaint",
+    "face:eyepatch",
+    "face:skull_mask",
+    "face:gas_mask",
+    "face:ninja_mask",
+    "face:bandana_face",
+    "face:bandage",
+    "head:none",
+    "head:crew_cut",
+    "head:mohawk",
+    "head:afro",
+    "head:long_hair",
+    "head:ponytail",
+    "head:spiky",
+    "head:slicked",
+    "head:bun",
+    "head:pompadour",
+    "head:army_helmet",
+    "head:cap",
+    "head:beanie",
+    "head:headband",
+    "head:bandana",
+    "head:cowboy_hat",
+    "head:pirate_hat",
+    "head:viking_helmet",
+    "head:santa_hat",
+    "head:crown",
+    "head:hardhat",
+    "head:headphones",
+    "head:chef_hat",
+    "head:top_hat",
+    "head:knight_helmet",
+    "head:astronaut_helmet",
+    "body:bare",
+    "body:tank_top",
+    "body:tee",
+    "body:camo_shirt",
+    "body:jacket_open",
+    "body:hoodie",
+    "body:vest_open",
+    "body:plate_carrier",
+    "body:bandolier_cross",
+    "body:armor_chest",
+    "body:ninja_top",
+    "body:pirate_shirt",
+    "body:knight_armor",
+    "body:santa_coat",
+    "body:chef_coat",
+    "body:astronaut_suit",
+    "bottoms:briefs",
+    "bottoms:shorts_camo",
+    "bottoms:shorts_cargo",
+    "bottoms:jeans",
+    "bottoms:camo_pants",
+    "bottoms:sweatpants",
+    "bottoms:kilt",
+    "bottoms:armored_pants",
+    "bottoms:ninja_pants",
+    "bottoms:santa_pants",
+    "bottoms:astronaut_pants",
+    "boots:combat",
+    "boots:military",
+    "boots:sneakers",
+    "boots:gold",
+    "boots:cowboy",
+    "boots:rain",
+    "boots:sandals",
+    "boots:moon",
+    "gloves:fingerless",
+    "gloves:bare",
+    "gloves:boxing",
+    "gloves:gauntlet",
+    "gloves:mitten",
+    "accessories:sunglasses",
+    "accessories:round_glasses",
+    "accessories:goggles_forehead",
+    "accessories:scarf",
+    "accessories:dog_tags",
+    "accessories:shoulder_pads",
+    "accessories:pouch_belt",
+    "accessories:thigh_holster",
+    "accessories:elbow_pads",
+    "accessories:wristbands",
+    "accessories:cape",
+    "accessories:medals",
+    "accessories:headset_mic",
+    "accessories:bandana_neck",
+    "accessories:tool_belt",
+    "accessories:necklace_skull"
+  ],
+  "outfitIds": [
+    "base",
+    "soldier",
+    "commando",
+    "ninja",
+    "pirate",
+    "viking",
+    "astronaut",
+    "cowboy",
+    "boxer",
+    "chef",
+    "santa",
+    "knight",
+    "punk",
+    "hero"
+  ],
+  "weaponIds": [
+    "m93ba",
+    "flame",
+    "m14",
+    "ak47",
+    "tavor",
+    "xm8",
+    "minigun",
+    "smaw",
+    "rg6",
+    "phasr",
+    "shotgun",
+    "m16",
+    "sawgun",
+    "tec9",
+    "mp5",
+    "uzi",
+    "emp",
+    "deagle",
+    "magnum",
+    "gasnade",
+    "fragnade",
+    "empnade",
+    "machete",
+    "proxynad",
+    "riot",
+    "healthpack",
+    "boosttank"
+  ],
+  "mapManifest": {
+    "name": "Outpost",
+    "visual": "MAX_MILITIA_MAP_OUTPOST/model/outpost_map.glb",
+    "gameplayData": "MAX_MILITIA_MAP_OUTPOST/data/outpost_map_data.json",
+    "units": "metres",
+    "up": "Y",
+    "sameOriginAsGameplayData": true,
+    "glbNodePrefixes": {
+      "land_*": "terrain pieces (24). Visual only. Cast and receive shadows.",
+      "structure_ConcreteBunker": "enterable bunker. Visual only.",
+      "structure_WoodenFort": "enterable log fort. Visual only.",
+      "baked_grass_spikes, baked_cliff_rocks, baked_pebbles, baked_bushes": "decoration. No collision. Can be hidden on Low quality.",
+      "pond_upper, pool_low": "water surfaces (transparent). Use waterVolumes from the JSON for gameplay."
+    },
+    "collision": "NOT in the GLB. Use outpost_map_data.json -> colliders (axis-aligned boxes {min,max,tag}). They are slightly smaller than the visible rock on purpose. Convert them to the game's solid-box schema with a script, do not generate collision from the mesh.",
+    "spawnsAndPickups": "outpost_map_data.json -> spawns (team blue/red/any) and pickups (anchor points). Use them as anchor points, add more if needed.",
+    "bounds": "outpost_map_data.json -> bounds, killY",
+    "rule": "Do not rebuild, re-model, simplify or replace this map. Load the GLB."
+  },
+  "files": [
+    {
+      "source": "3D Assets/base_body.glb",
+      "file": "models/base_body.glb",
+      "bytes": 206684,
+      "sha256": "47caf9be8eba51fdaf410407d21f9d0a455dfa4b7fa03321e0bebd9b504ef81e"
+    },
+    {
+      "source": "3D Assets/costume_parts.glb",
+      "file": "models/costume_parts.glb",
+      "bytes": 1725288,
+      "sha256": "ab4116088e52b4822d372671d9cdb82fdb4f7f66e4a00c769ecf3d87aedb4d6f"
+    },
+    {
+      "source": "3D Assets/all_costumes.glb",
+      "file": "models/all_costumes.glb",
+      "bytes": 3533612,
+      "sha256": "a7717fab9f4d023c49b0dcacc7e6827d3e65d7a06f06e51d39a28e57837bbdfd"
+    },
+    {
+      "source": "3D Assets/all_weapons.glb",
+      "file": "models/all_weapons.glb",
+      "bytes": 1517632,
+      "sha256": "ef66760702274c11d53e5e64780b5903ff002b777b6f5864cef7abbd289e28d8"
+    },
+    {
+      "source": "3D Assets/avatars/outfit_soldier.glb",
+      "file": "models/avatars/outfit_soldier.glb",
+      "bytes": 310384,
+      "sha256": "0711844453c7d48352d0501d38367c4fb20ebbbcb1f4ffd485b26a46cfebf230"
+    },
+    {
+      "source": "3D Assets/avatars/outfit_commando.glb",
+      "file": "models/avatars/outfit_commando.glb",
+      "bytes": 280244,
+      "sha256": "d522ed404afe413a8e11ddab139b2f49cfff26a24ac4cfc5c1e9a2a8d5b34346"
+    },
+    {
+      "source": "3D Assets/avatars/outfit_ninja.glb",
+      "file": "models/avatars/outfit_ninja.glb",
+      "bytes": 218776,
+      "sha256": "7ce96438d33a1ceec3ff8e3e1572dd6879bad24412fd44255b7c415b322db5cf"
+    },
+    {
+      "source": "3D Assets/avatars/outfit_pirate.glb",
+      "file": "models/avatars/outfit_pirate.glb",
+      "bytes": 280456,
+      "sha256": "d29d5087e7ac5d4bef5fd266ea522cea2e94f0baadb8978924e94ca1421a109a"
+    },
+    {
+      "source": "3D Assets/avatars/outfit_viking.glb",
+      "file": "models/avatars/outfit_viking.glb",
+      "bytes": 246504,
+      "sha256": "c85e5a15af5b8c0cce5178abc076cb25ffc1e9868b76343239302f7fab5cdd49"
+    },
+    {
+      "source": "3D Assets/avatars/outfit_astronaut.glb",
+      "file": "models/avatars/outfit_astronaut.glb",
+      "bytes": 237948,
+      "sha256": "4d70500979454bd3415d3a1d57a1be4c6d0dde8fd010ca7bd28b910ea68d71e4"
+    },
+    {
+      "source": "3D Assets/avatars/outfit_cowboy.glb",
+      "file": "models/avatars/outfit_cowboy.glb",
+      "bytes": 257000,
+      "sha256": "2502dbbb70942c8cfc3b1407003aadb58a70786976d2d2d94ef9fd3adc7de417"
+    },
+    {
+      "source": "3D Assets/avatars/outfit_boxer.glb",
+      "file": "models/avatars/outfit_boxer.glb",
+      "bytes": 203092,
+      "sha256": "c3efcc6f801ec85af74868b23d88b7e4e398e3a438b5697a687eb13bef40e4cb"
+    },
+    {
+      "source": "3D Assets/avatars/outfit_chef.glb",
+      "file": "models/avatars/outfit_chef.glb",
+      "bytes": 241180,
+      "sha256": "c27bd8437c1efa01d8563105173dd6f211cf61a86b2c8364b6ab64cdf81d44d5"
+    },
+    {
+      "source": "3D Assets/avatars/outfit_santa.glb",
+      "file": "models/avatars/outfit_santa.glb",
+      "bytes": 249460,
+      "sha256": "dc92bf454faec5c9946ca82136b98552460dcb32c93a744ccd82b7c4c23cbf7f"
+    },
+    {
+      "source": "3D Assets/avatars/outfit_knight.glb",
+      "file": "models/avatars/outfit_knight.glb",
+      "bytes": 257156,
+      "sha256": "167cc4d6b75516f80af3eb7eae8fd42799fbf0f31335d079261ffa7d3f981a7e"
+    },
+    {
+      "source": "3D Assets/avatars/outfit_punk.glb",
+      "file": "models/avatars/outfit_punk.glb",
+      "bytes": 286384,
+      "sha256": "43070b4bb7e1f2b091b8be9153c6d39476506bfc810be33adb48e02b3f274d24"
+    },
+    {
+      "source": "3D Assets/avatars/outfit_hero.glb",
+      "file": "models/avatars/outfit_hero.glb",
+      "bytes": 244720,
+      "sha256": "ffe67a06435404eeb3746534ca9e8318938199f16b07c0e1988197c42e963ab7"
+    },
+    {
+      "source": "3D Assets/weapons/m93ba.glb",
+      "file": "models/weapons/m93ba.glb",
+      "bytes": 116488,
+      "sha256": "d2e0eaf58ca6915a90a191bc5944a8c0329e9152eb9f7872ef58abd0f94343f0"
+    },
+    {
+      "source": "3D Assets/weapons/flame.glb",
+      "file": "models/weapons/flame.glb",
+      "bytes": 140124,
+      "sha256": "9ec5d199d437a915188c059d405acfdac050d02d5bd925606a4b837b55ca1bc4"
+    },
+    {
+      "source": "3D Assets/weapons/m14.glb",
+      "file": "models/weapons/m14.glb",
+      "bytes": 49800,
+      "sha256": "3ad30856ff0dc0b39766c45be1e9e0db7cfe4dcab93ab7e79bd52ed5a1974492"
+    },
+    {
+      "source": "3D Assets/weapons/ak47.glb",
+      "file": "models/weapons/ak47.glb",
+      "bytes": 65776,
+      "sha256": "0836bb0963fe0b80093f8f122e05a9c969d88d757e4263f2a8104f0d367db5ab"
+    },
+    {
+      "source": "3D Assets/weapons/tavor.glb",
+      "file": "models/weapons/tavor.glb",
+      "bytes": 50876,
+      "sha256": "ab8305915ecaeaa05d736894908904120d9c19d13e0e7fe8dfc7a33982022298"
+    },
+    {
+      "source": "3D Assets/weapons/xm8.glb",
+      "file": "models/weapons/xm8.glb",
+      "bytes": 60720,
+      "sha256": "ce537de53359b6832b18a55bf0dc5ed55637f3fd8dd6325806edb96d4fd2cdba"
+    },
+    {
+      "source": "3D Assets/weapons/minigun.glb",
+      "file": "models/weapons/minigun.glb",
+      "bytes": 82076,
+      "sha256": "465354a6d0d07fa63691200e99657c6d62a2e2f6e2dba372c96b0cdf42997684"
+    },
+    {
+      "source": "3D Assets/weapons/smaw.glb",
+      "file": "models/weapons/smaw.glb",
+      "bytes": 74972,
+      "sha256": "10343b930fada687cb8116559308575f6c9e81b5ba9bae618ececfadc05fbc40"
+    },
+    {
+      "source": "3D Assets/weapons/rg6.glb",
+      "file": "models/weapons/rg6.glb",
+      "bytes": 59740,
+      "sha256": "556e175ad1d9e4d01383373918c2875cdf8a2585e24e2d0c498c548778024471"
+    },
+    {
+      "source": "3D Assets/weapons/phasr.glb",
+      "file": "models/weapons/phasr.glb",
+      "bytes": 29612,
+      "sha256": "3e0f5557901838e356d28d71d8687a4ce7b19892713a94e2786ab0cf4fa2bf2c"
+    },
+    {
+      "source": "3D Assets/weapons/shotgun.glb",
+      "file": "models/weapons/shotgun.glb",
+      "bytes": 55424,
+      "sha256": "02cb54c7e98227b1a211cc68cb701d1e9ef65322f67765fc7577cfc267acf392"
+    },
+    {
+      "source": "3D Assets/weapons/m16.glb",
+      "file": "models/weapons/m16.glb",
+      "bytes": 55424,
+      "sha256": "50c7215ca014591e34d2872eb9f4238023fd606aff7347146699ce9732e7d7a4"
+    },
+    {
+      "source": "3D Assets/weapons/sawgun.glb",
+      "file": "models/weapons/sawgun.glb",
+      "bytes": 77088,
+      "sha256": "69bac3d675cd3f70ff8b2f4bc93fc09d8a23fea9c102f87553d2628416c66734"
+    },
+    {
+      "source": "3D Assets/weapons/tec9.glb",
+      "file": "models/weapons/tec9.glb",
+      "bytes": 41072,
+      "sha256": "98f1e02d46bee382dc06a5adb82f4b8f48b1c78f91ab499ce5bcab4619603a85"
+    },
+    {
+      "source": "3D Assets/weapons/mp5.glb",
+      "file": "models/weapons/mp5.glb",
+      "bytes": 58340,
+      "sha256": "127dce18d8ca3dd46e2cd3f48b0d3d528f34db27967a63e45fdd6bab79e6ea6d"
+    },
+    {
+      "source": "3D Assets/weapons/uzi.glb",
+      "file": "models/weapons/uzi.glb",
+      "bytes": 37596,
+      "sha256": "04a1ddcf59c8bc3b8fb63d1dfb9e93033af84ac620aed9e9ec0b060bdddcc38d"
+    },
+    {
+      "source": "3D Assets/weapons/emp.glb",
+      "file": "models/weapons/emp.glb",
+      "bytes": 66676,
+      "sha256": "1e3a8d0242959321947eb1add99094045f5f9172f8ad28a747da741f1f76ba5f"
+    },
+    {
+      "source": "3D Assets/weapons/deagle.glb",
+      "file": "models/weapons/deagle.glb",
+      "bytes": 30700,
+      "sha256": "9f00c5ada67bf39d67364d1970249e8925532ab796c0d9e18857ff086d723ebc"
+    },
+    {
+      "source": "3D Assets/weapons/magnum.glb",
+      "file": "models/weapons/magnum.glb",
+      "bytes": 32856,
+      "sha256": "2832ff74849d9d3f59d590004d4a37da5c9e1baadf1cf3543ce52d6eef76b36a"
+    },
+    {
+      "source": "3D Assets/weapons/gasnade.glb",
+      "file": "models/weapons/gasnade.glb",
+      "bytes": 34336,
+      "sha256": "4b59682350eb7cee23e5736c6067c500d2bafe9cf676254b12ff3751d8154c9a"
+    },
+    {
+      "source": "3D Assets/weapons/fragnade.glb",
+      "file": "models/weapons/fragnade.glb",
+      "bytes": 106488,
+      "sha256": "cb2e8042049b1cbc021b41d007e6018f2399f8ad965d07d55e27760d6f8dc80c"
+    },
+    {
+      "source": "3D Assets/weapons/empnade.glb",
+      "file": "models/weapons/empnade.glb",
+      "bytes": 41384,
+      "sha256": "f91f92c21aa9aeac319dc8c8251653536fc7b44b2e00976df0a4e2534464de38"
+    },
+    {
+      "source": "3D Assets/weapons/machete.glb",
+      "file": "models/weapons/machete.glb",
+      "bytes": 20600,
+      "sha256": "3531c90cf8ee4ae349dc7e45f90e7ce3b79cc6443452eaa1a2a7927361c51e8d"
+    },
+    {
+      "source": "3D Assets/weapons/proxynad.glb",
+      "file": "models/weapons/proxynad.glb",
+      "bytes": 66884,
+      "sha256": "4eecda28ec242cc6c74579cac0c72da6ff4460749a9fdbd009aba337ba3781ce"
+    },
+    {
+      "source": "3D Assets/weapons/riot.glb",
+      "file": "models/weapons/riot.glb",
+      "bytes": 15516,
+      "sha256": "623eee9e5a6cbbdf9acdfd8cba9722e0fc1e6cb381e7850c1cbe79fe09ce74cc"
+    },
+    {
+      "source": "3D Assets/weapons/healthpack.glb",
+      "file": "models/weapons/healthpack.glb",
+      "bytes": 14516,
+      "sha256": "fcd1e60e55af878484e353aee686fa21e964f85d4d6b2059d9270c56d1bb4145"
+    },
+    {
+      "source": "3D Assets/weapons/boosttank.glb",
+      "file": "models/weapons/boosttank.glb",
+      "bytes": 37972,
+      "sha256": "a0b68df4094782ae58824c9cd696ff0c3266773face5e309f5d52b6c05be6a0a"
+    },
+    {
+      "source": "3D Assets/costume_manifest.json",
+      "file": "data/costume_manifest.json",
+      "bytes": 30929,
+      "sha256": "77f76ece8f0c2cf65d0e5a40dd9be39e0dc17a9c7b47ea7264f9e37c99541c54"
+    },
+    {
+      "source": "3D Assets/weapons_manifest.json",
+      "file": "data/weapons_manifest.json",
+      "bytes": 7447,
+      "sha256": "1d02e2493699a8e7a3770a14e1440024c953a3f8f49052e00396e927cedc4144"
+    },
+    {
+      "source": "3D Assets/map_manifest.json",
+      "file": "data/map_manifest.json",
+      "bytes": 1251,
+      "sha256": "20b61d7ade4ca4d2ae599b08f8bdb8b1007f7208035bbac56943c175ffa9c4cd"
+    },
+    {
+      "source": "3D Assets/MAX_MILITIA_MAP_OUTPOST/model/outpost_map.glb",
+      "file": "models/outpost_map.glb",
+      "bytes": 8501284,
+      "sha256": "dafa1f764f746a796789fe9b8bf8dbe8c17d917d9ef7d1df0548331f2f8efeae"
+    },
+    {
+      "source": "3D Assets/MAX_MILITIA_MAP_OUTPOST/data/outpost_map_data.json",
+      "file": "data/outpost_map_data.json",
+      "bytes": 43322,
+      "sha256": "12a761ffcf4010d770ab603b59d4c56342e5299ee8bd7d1d9d942c9ec69aea2b"
+    },
+    {
+      "source": "assets/loading.png",
+      "file": "ui/loading.png",
+      "bytes": 2027943,
+      "sha256": "126ecb706064c28aeec23c45bbd832a88943876e0af8e76be98ca71c39de4c67"
+    },
+    {
+      "source": "assets/share/logo.png",
+      "file": "ui/logo.png",
+      "bytes": 2081633,
+      "sha256": "c64dd3ec48b466b6096e00324b14ecc4817a3dc59f1ec31f9905c555e91c6d98"
+    },
+    {
+      "source": "assets/share/favicon.png",
+      "file": "ui/favicon-source.png",
+      "bytes": 5303,
+      "sha256": "1d6bcdbceae12bd75ba47dc28aa3ee6c948b4a0dbb7568ccb2716d72500a2bc8"
+    }
+  ]
+}

@@ -4,15 +4,17 @@
  */
 import * as THREE from 'three'
 import { ARENA } from '../shared/arenaData'
-import { GRENADES, grenadeKindAt } from '../shared/grenades'
+import { grenadeKindAt } from '../shared/grenades'
 import { findWeapon } from '../shared/weapons'
 import type { GasSnap, GrenadeSnap } from '../shared/match'
+import type { AssetLibrary } from './assets/library'
+import type { WeaponManifest } from './avatar'
 import { ParticleSystem } from './fx'
 
-const TIER_COLOR: Record<string, number> = { low: 0x22e6ff, mid: 0xffb020, high: 0xff2fb8 }
+const TIER_COLOR: Record<string, number> = { low: 0x6f8951, mid: 0xc08a43, high: 0xb95543 }
 
 type Blast = { mesh: THREE.Mesh; ring: THREE.Mesh; life: number; max: number; r: number }
-type PickupProp = { root: THREE.Group; crate: THREE.Mesh; label: THREE.Sprite | null; weapon: string; pop: number }
+type PickupProp = { root: THREE.Group; display: THREE.Group | null; label: THREE.Sprite | null; weapon: string; pop: number }
 
 function labelSprite(text: string, color: string): THREE.Sprite {
   const c = document.createElement('canvas')
@@ -20,7 +22,7 @@ function labelSprite(text: string, color: string): THREE.Sprite {
   const g = c.getContext('2d')!
   g.font = 'bold 34px system-ui, sans-serif'
   g.textAlign = 'center'; g.textBaseline = 'middle'
-  g.lineWidth = 7; g.strokeStyle = 'rgba(8,4,24,0.95)'
+  g.lineWidth = 7; g.strokeStyle = 'rgba(38,39,30,0.95)'
   g.strokeText(text, 128, 32)
   g.fillStyle = color
   g.fillText(text, 128, 32)
@@ -28,7 +30,7 @@ function labelSprite(text: string, color: string): THREE.Sprite {
   tex.colorSpace = THREE.SRGBColorSpace
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }))
   s.scale.set(2.2, 0.55, 1)
-  s.position.y = 1.05
+  s.position.y = 1.48
   s.renderOrder = 18
   return s
 }
@@ -41,28 +43,16 @@ export class WorldFx {
   private readonly pickups: PickupProp[] = []
   private readonly blasts: Blast[] = []
   private time = 0
-  private readonly gasColor = new THREE.Color('#6dff8a')
+  private readonly gasColor = new THREE.Color('#89975d')
 
-  constructor(private readonly sparks: ParticleSystem) {
+  constructor(private readonly sparks: ParticleSystem, private readonly assets: AssetLibrary, private readonly weaponManifest: WeaponManifest) {
     this.group.add(this.gasPuffs.points)
     ARENA.pickups.forEach((spot) => {
       const root = new THREE.Group()
-      const color = TIER_COLOR[spot.tier] ?? 0x22e6ff
-      const crate = new THREE.Mesh(
-        new THREE.BoxGeometry(0.55, 0.38, 0.9),
-        new THREE.MeshStandardMaterial({ color: 0x2a2f55, emissive: color, emissiveIntensity: 0.55, roughness: 0.4, metalness: 0.4 }),
-      )
-      crate.add(new THREE.LineSegments(new THREE.EdgesGeometry(crate.geometry), new THREE.LineBasicMaterial({ color })))
-      const beam = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.03, 0.35, 3, 8, 1, true),
-        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-      )
-      beam.position.y = 1.5
-      root.add(crate, beam)
       root.position.set(spot.x, spot.y, spot.z)
       root.visible = false
       this.group.add(root)
-      this.pickups.push({ root, crate, label: null, weapon: '', pop: 0 })
+      this.pickups.push({ root, display: null, label: null, weapon: '', pop: 0 })
     })
   }
 
@@ -73,13 +63,19 @@ export class WorldFx {
       if (!p) return
       if (w === p.weapon) return
       if (p.label) { p.root.remove(p.label); (p.label.material as THREE.SpriteMaterial).map?.dispose(); p.label.material.dispose(); p.label = null }
+      if (p.display) { p.root.remove(p.display); p.display = null }
       p.weapon = w
       p.root.visible = w !== ''
       if (w) {
         const def = findWeapon(w)
         const tier = ARENA.pickups[i].tier
-        p.label = labelSprite(def?.name ?? w.toUpperCase(), '#' + (TIER_COLOR[tier] ?? 0x22e6ff).toString(16).padStart(6, '0'))
+        p.label = labelSprite(def?.name ?? w.toUpperCase(), '#' + (TIER_COLOR[tier] ?? 0x6f8951).toString(16).padStart(6, '0'))
         p.root.add(p.label)
+        const display = new THREE.Group()
+        display.add(this.assets.cloneLoadedWeapon(w, this.weaponManifest).object)
+        display.position.y = 0.48
+        p.display = display
+        p.root.add(display)
         p.pop = 0
       }
     })
@@ -104,19 +100,18 @@ export class WorldFx {
         if (kind === 'prox') {
           // Landed: slow blink. Armed: fast blink. Triggered: solid.
           const blink = g.s === 3 ? 1 : g.s === 2 ? (Math.sin(this.time * 14) > 0 ? 1 : 0.15) : g.s === 1 ? (Math.sin(this.time * 5) > 0 ? 0.8 : 0.15) : 0.4
-          mat.color.setRGB(blink, blink * (g.s === 3 ? 0.1 : 0.2), blink * 0.2)
+          mat.color.setRGB(blink, blink * 0.58, blink * 0.2)
         } else {
           // Fuse flicker speeds up towards the end for frag and gas.
           const rate = 6 + (2.5 - Math.min(2.5, g.f)) * 8
           const on = Math.sin(this.time * rate) > -0.2
-          mat.color.setRGB(on ? 1 : 0.2, on ? 0.2 : 0.05, 0.1)
+          mat.color.setRGB(on ? 1 : 0.25, on ? 0.52 : 0.12, on ? 0.16 : 0.06)
         }
       }
     }
     for (const [id, mesh] of this.grenades) {
       if (!seen.has(id)) {
         this.group.remove(mesh)
-        mesh.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose() } })
         this.grenades.delete(id)
       }
     }
@@ -124,17 +119,12 @@ export class WorldFx {
 
   private makeGrenade(kindIndex: number): THREE.Group {
     const kind = grenadeKindAt(kindIndex)
-    const def = GRENADES[kind]
-    const g = new THREE.Group()
-    const bodyMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(def.color).multiplyScalar(0.5), roughness: 0.5, metalness: 0.4, emissive: new THREE.Color(def.color), emissiveIntensity: 0.25 })
-    let body: THREE.Mesh
-    if (kind === 'frag') body = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), bodyMat)
-    else if (kind === 'gas') body = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.34, 10), bodyMat)
-    else body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.1, 12), bodyMat)
-    body.castShadow = true
-    const led = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff3030 }))
-    led.position.y = kind === 'prox' ? 0.07 : 0.18
-    g.add(body, led)
+    const id = kind === 'frag' ? 'fragnade' : kind === 'gas' ? 'gasnade' : 'proxynad'
+    const g = this.assets.cloneLoadedWeapon(id, this.weaponManifest).object as THREE.Group
+    g.name = `v2_grenade_${kind}`
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 4), new THREE.MeshBasicMaterial({ color: 0xe0a347 }))
+    led.position.y = kind === 'prox' ? 0.09 : 0.16
+    g.add(led)
     g.userData.led = led
     return g
   }
@@ -147,7 +137,7 @@ export class WorldFx {
       if (!mesh) {
         mesh = new THREE.Mesh(
           new THREE.IcosahedronGeometry(1, 1),
-          new THREE.MeshBasicMaterial({ color: 0x4dff7a, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }),
+          new THREE.MeshBasicMaterial({ color: 0x89975d, transparent: true, opacity: 0.13, depthWrite: false }),
         )
         this.clouds.set(c.i, mesh)
         this.group.add(mesh)
@@ -174,14 +164,14 @@ export class WorldFx {
   }
 
   explosion(x: number, y: number, z: number, radius: number, kind: number): void {
-    const color = kind === 2 ? 0xff3b5c : 0xffa23a
+    const color = kind === 2 ? 0xc76b45 : 0xe29a4b
     const mesh = new THREE.Mesh(
       new THREE.IcosahedronGeometry(1, 1),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.84, depthWrite: false }),
     )
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(0.85, 1, 32),
-      new THREE.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+      new THREE.MeshBasicMaterial({ color: 0xf1d8a6, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide }),
     )
     ring.rotation.x = -Math.PI / 2
     mesh.position.set(x, y, z)
@@ -212,9 +202,11 @@ export class WorldFx {
     for (const p of this.pickups) {
       if (!p.root.visible) continue
       p.pop = Math.min(1, p.pop + dt * 3)
-      p.crate.rotation.y = this.time * 1.6
-      p.crate.position.y = 0.55 + Math.sin(this.time * 2.4) * 0.1
-      p.crate.scale.setScalar(0.3 + 0.7 * p.pop)
+      if (p.display) {
+        p.display.position.y = 0.48 + Math.sin(this.time * 2.4 + 0.8) * 0.08
+        p.display.rotation.y = this.time * 0.55
+        p.display.scale.setScalar((0.3 + 0.7 * p.pop) * 0.48)
+      }
     }
     for (let i = this.blasts.length - 1; i >= 0; i--) {
       const b = this.blasts[i]

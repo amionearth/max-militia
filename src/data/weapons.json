@@ -13,7 +13,7 @@
       "damage": 28, "headshotMult": 2, "pellets": 1, "falloff": 1,
       "fireRate": 3, "clip": 8, "reload": 1.4, "swapTime": 0.22, "range": 200,
       "spread": 0.35, "spreadMove": 1.1, "spreadAir": 0.9, "shake": 0.16,
-      "tracer": "#9ff6ff", "sound": "deagle"
+      "tracer": "#f0d58c", "sound": "deagle"
     },
     {
       "id": "ak47", "name": "RIFT AR", "slot": "primary", "auto": true,
@@ -34,14 +34,14 @@
       "damage": 72, "headshotMult": 2, "pellets": 1, "falloff": 1,
       "fireRate": 0.9, "clip": 4, "reload": 2.8, "swapTime": 0.45, "range": 400,
       "spread": 0.04, "spreadMove": 3.0, "spreadAir": 2.5, "shake": 0.34,
-      "tracer": "#ff4d6d", "sound": "sniper"
+      "tracer": "#e2c98a", "sound": "sniper"
     },
     {
       "id": "magnum", "name": "HALO MAGNUM", "slot": "secondary", "auto": false,
       "damage": 38, "headshotMult": 2, "pellets": 1, "falloff": 0.9,
       "fireRate": 2.4, "clip": 6, "reload": 1.8, "swapTime": 0.25, "range": 220,
       "spread": 0.3, "spreadMove": 1.2, "spreadAir": 1.0, "shake": 0.2,
-      "tracer": "#c58bff", "sound": "magnum"
+      "tracer": "#cfaa64", "sound": "magnum"
     }
   ]
 }

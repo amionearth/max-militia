@@ -17,8 +17,15 @@ function seeded(seed = 7): () => number {
 let seqCounter = 0
 const frame = (over: Partial<InputFrame> = {}): InputFrame => ({ ...NEUTRAL_INPUT, seq: seqCounter++, ...over })
 
+function useFlatTestGround(sim: MatchSim): void {
+  sim.world.boxes.splice(0, sim.world.boxes.length, {
+    id: 'test_ground', minX: -100, maxX: 100, minY: -1, maxY: 0, minZ: -30, maxZ: 30,
+  })
+}
+
 function versus(extra: Partial<ConstructorParameters<typeof MatchSim>[0]> = {}) {
   const sim = new MatchSim({ mode: 'versus', rng: seeded(), killLimit: 3, timeLimitSeconds: 600, ...extra })
+  useFlatTestGround(sim)
   const a = sim.addPlayer('a', 'Alpha', DEFAULT_COSMETICS, 0)
   const b = sim.addPlayer('b', 'Bravo', DEFAULT_COSMETICS, 1)
   for (let i = 0; i < 60 * 3.2; i++) sim.step(STEP) // countdown + spawn protection
@@ -45,13 +52,14 @@ describe('arena data', () => {
     expect(ARENA.spawns.filter(s => s.team === 0).length).toBeGreaterThanOrEqual(3)
     expect(ARENA.spawns.filter(s => s.team === 1).length).toBeGreaterThanOrEqual(3)
     for (const s of ARENA.spawns) {
-      expect(inside(s.x, s.y + 0.9, s.z, 0.3), s.id).toBeUndefined()
+      expect(world.isBlocked(s.x, s.y, s.z, 0.35, 1.8), s.id).toBe(false)
       expect(world.raycast(s.x, s.y + 0.5, s.z, 0, -1, 0, 1.0), `${s.id} has ground`).not.toBeNull()
     }
   })
   it('places pickups and dummies in open air, with ground under the dummies', () => {
     expect(ARENA.pickups.length).toBeGreaterThanOrEqual(8)
     for (const p of ARENA.pickups) expect(inside(p.x, p.y, p.z, 0.25), p.id).toBeUndefined()
+    expect(ARENA.rejectedPickups).toHaveLength(3) // unchanged source anchors inside/too close to supplied collision AABBs are recorded
     for (const d of ARENA.dummies) expect(world.raycast(d.x, d.y + 0.5, d.z, 0, -1, 0, 1.0), d.id).not.toBeNull()
   })
   it('keeps every solid inside the invisible bounds', () => {
@@ -211,11 +219,13 @@ describe('match: shooting and respawn', () => {
 describe('match: practice dummies', () => {
   it('damages, kills and respawns a dummy', () => {
     const sim = new MatchSim({ mode: 'practice', rng: seeded() })
+    useFlatTestGround(sim)
     const p = sim.addPlayer('me', 'Me', DEFAULT_COSMETICS, 0)
     place(p, -4, 0, -2.85, -Math.PI / 2) // dummy_core is at x=4,z=-2; crosshair line is 0.85 to the right of the body
     p.state.loadout.select(1)
     run(sim, 'me', 30, () => ({}))
     const d = sim.dummies[0]
+    d.spec = { ...d.spec, x: 4, y: 0, z: -2 }
     for (let shot = 0; shot < 6 && d.alive; shot++) {
       run(sim, 'me', 1, () => ({ yaw: -Math.PI / 2, pitch: -0.045, firePressed: true, fireHeld: true, slot: shot === 0 ? 1 : -1 }))
       run(sim, 'me', 24, () => ({ yaw: -Math.PI / 2, pitch: -0.045 }))
@@ -245,6 +255,7 @@ describe('match: grenades', () => {
     const { sim: s2, a: a2, b: b2 } = versus()
     place(a2, 10, 0, 10)
     place(b2, -5.5, 0, 6.8)
+    s2.world.boxes.push({ id: 'test_cover', minX: -6.5, maxX: -4.5, minY: 0, maxY: 2.2, minZ: 5.3, maxZ: 5.9 })
     s2.launchGrenade(a2, 0, -5.5, 0.4, 4.2, 0, 0, 0)
     for (let i = 0; i < 60 * 3; i++) s2.step(STEP)
     expect(b2.health).toBe(100)
@@ -280,10 +291,12 @@ describe('match: grenades', () => {
 describe('match: pickups', () => {
   it('are rolled by the server from the tier pool and claimed by exactly one player', () => {
     const { sim, a, b } = versus()
-    const spot = ARENA.pickups.findIndex(p => p.id === 'pk_core_n')
+    const spot = ARENA.pickups.findIndex(p => p.type === 'health')
+    expect(spot).toBeGreaterThanOrEqual(0)
+    const pickup = ARENA.pickups[spot]
     for (let i = 0; i < 60 * 6; i++) {
-      place(a, 0, 0, 7)
-      place(b, 0, 0, 7)
+      place(a, pickup.x, pickup.y - 0.8, pickup.z)
+      place(b, pickup.x, pickup.y - 0.8, pickup.z)
       sim.step(STEP)
     }
     const starters = ['uzi', 'deagle']

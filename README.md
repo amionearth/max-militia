@@ -1,125 +1,105 @@
-# MAX MILITIA (V2)
+# MAX MILITIA V4.4
 
-An original, fan-made 3D low-poly jetpack arena shooter for the browser, built with Three.js and TypeScript (Vite). It is inspired by the 2D classic, but all art, audio and names are original and generated in code.
+MAX MILITIA is a desktop-first 3D browser arena shooter built with Three.js, TypeScript and Vite. V4.4 is replacing the remaining V3 stand-ins with the owner's supplied V2 low-poly military GLBs and the retained Outpost map. Original source assets are synchronized byte-for-byte into the runtime asset directory; they are not edited or re-exported.
 
 > Fan-made project. Not affiliated with Appsomniacs or Miniclip.
 
-## Run it locally
+## V4.4 implementation status
 
-Requirements: Node.js 20 or newer. The project uses pnpm, and `npx pnpm@10.18.0 ...` works without installing it.
+| Area | Implementation |
+| --- | --- |
+| Arena | Supplied Outpost GLB for visuals. The shared simulation uses the 599 supplied AABBs; generated spawn/pickup records preserve source coordinates and explicitly report obstructed anchors. |
+| Soldier and customization assets | Supplied V2 base body and manifest-driven costume parts/outfits are loaded through the shared GLB cache. |
+| Asset verification | `?assets=1` opens the Gate A asset report and interactive viewer for the Outpost, base body, 14 outfits, 102 costume parts, and 27 weapons. Raw GLB extras are recovered for costume attachment pivots without altering the models. |
+| Combat and networking | The existing authoritative server/shared simulation, jetpack, weapons, grenades, rooms and prediction/interpolation remain in place; supplied V2 GLBs provide model presentation. |
+| Gate A status | Normal browser boot reaches the title screen; `?assets=1` reports PASS 52/52. Build, typecheck and all 71 unit tests pass. Owner visual review is pending; later V4.4 milestones are not claimed complete. |
+| Hosting | Static frontend can deploy to Vercel; the persistent WebSocket match server runs separately on Render or another Node host that supports WebSockets. |
+
+## Run locally on Windows
+
+Open **PowerShell** in the project folder:
 
 ```powershell
-cd game
-npx --yes pnpm@10.18.0 install
-npx --yes pnpm@10.18.0 dev:all      # game on http://127.0.0.1:3000, multiplayer server on ws://127.0.0.1:8787
+cd C:\Users\LENOVO\Desktop\MAX_MILITIA_REFERENCE\game
+npx --yes pnpm@10.18.0 install --frozen-lockfile
+npx --yes pnpm@10.18.0 dev:all
 ```
 
-Open http://127.0.0.1:3000. If port 3000 is busy, set another port first (`$env:PORT='3001'` in PowerShell, or stop the process that holds 3000). Practice Range works without the server; Create Room and Join Room need `dev:all`, or `pnpm start:server` in a second terminal.
+Open `http://127.0.0.1:3000`. `dev:all` starts Vite on port 3000 and the WebSocket server on port 8787. Practice works without a network server, but create/join rooms require the WebSocket server.
 
-To play with friends on the same Wi-Fi, run Vite with `--host 0.0.0.0` and share `http://<your-LAN-IP>:3000`. The client connects to `ws://<same host>:8787` automatically.
+For one-click Windows startup, double-click [`START_MAX_MILITIA_LOCAL.bat`](START_MAX_MILITIA_LOCAL.bat) in this folder. It installs the locked dependencies only if missing, starts both services, waits for the web client, and opens the browser. It chooses the first free frontend port from 3000–3010; multiplayer uses port 8787. Keep the **MAX MILITIA Local Servers** window open while playing; close it or press Ctrl+C there to stop the servers.
 
-## What is in V2
+If port 3000 is already occupied, either stop the specific old Vite process in PowerShell or run the game frontend on another port while keeping the WebSocket server at its default port:
 
-| Area | What it does |
-| --- | --- |
-| Map | **Skyspire**: a vertical floating-platform arena (central pylon, tiers, bridges, side towers, crates, void kill zone) built from `src/data/arena.json`. |
-| Flow | Callsign screen, main menu, locker (customization), join screen, lobby, HUD, pause menu and results screen. |
-| Rooms | Create a room, share the 5-character code, up to 6 pilots, Red vs Blue team deathmatch. The host sets kill and time limits. The server is authoritative; clients predict, interpolate, reconnect and show ping. |
-| Grenades | Frag, Gas and Proximity with limited stock that recharges. |
-| Weapons | Uzi and Desert Eagle (starters) plus pickup crates: Rift AR, Scatter Pump, Lance Rifle and Halo Magnum. Stats live in `src/data/weapons.json`. |
-| Avatar | One base body with swappable cosmetic slots (skin, headgear, face, torso, legs, boots, jet flame, emote) from `src/data/avatar_slots.json`. Saved in the browser and sent to the room. |
-| Audio | Every sound is synthesized with Web Audio. No audio files. |
+```powershell
+$env:PORT = '3001'
+npx --yes pnpm@10.18.0 dev:all
+```
+
+Then open `http://127.0.0.1:3001`. To identify a process before stopping it, use `Get-NetTCPConnection -LocalPort 3000 -State Listen`; use `Stop-Process -Id <PID>` only after confirming that PID is the old game server. These are PowerShell commands, not Command Prompt syntax.
 
 ## Controls
 
 | Input | Action |
 | --- | --- |
 | W A S D | Move |
-| Mouse | Aim (click the game to capture the mouse) |
+| Mouse | Aim; click the game to capture the mouse |
 | Left click | Fire |
-| Right click or G | Throw the selected grenade |
-| 3 / 4 / 5 or Q | Select Frag / Gas / Proximity, or cycle |
-| Space | Jump; hold in the air for the jetpack (short bursts are more efficient than holding) |
+| Space | Jump; hold in the air for jetpack thrust |
 | Shift | Sprint |
 | R | Reload |
 | 1 / 2 / mouse wheel | Switch weapon |
+| G or right click | Throw the selected grenade |
+| 3 / 4 / 5 or Q | Select Frag / Gas / Proximity, or cycle |
 | V | Emote |
 | Tab (hold) | Scoreboard |
-| Esc or P | Menu (online matches keep running while it is open) |
+| Esc or P | Pause/menu |
 
 ## Project layout
 
-```
+```text
 src/
-  main.ts            boot, screen flow, wiring (UI <-> Game <-> RoomClient)
-  engine/            renderer, fixed-step loop, input, procedural audio
-  game/              Game orchestrator, Arena (map), Avatar, camera, FX, dummies, world FX
-  shared/            deterministic simulation used by BOTH client and server
-                     (collision, jetpack, weapons, grenades, hitboxes, playerSim, MatchSim, protocol, cosmetics)
-  net/               RoomClient (WebSocket + reconnect) and Session (practice / online prediction)
-  ui/ui.ts           all DOM screens and the HUD (player text is always set with textContent)
-  data/              weapons, grenades, pickups, match rules, arena, avatar slots (JSON)
-server/              WebSocket server (index.ts) and room manager (rooms.ts)
-tests/               Vitest unit tests (shared simulation, protocol, room server)
-scripts/smoke.mjs    Playwright end-to-end test (name, locker, practice, two-player room)
+  main.ts                 boot, screen flow and wiring
+  engine/                 renderer, fixed-step loop, input and procedural audio
+  game/                   arena, cartoon avatar, camera, weapon visuals and world effects
+  shared/                 deterministic simulation shared by client and server
+  net/                    WebSocket room client and prediction/interpolation session
+  ui/ui.ts                callsign, mandatory locker, room screens and HUD
+  data/                   arena, weapons, grenades, pickups, match rules and cosmetics
+server/                   authoritative Node.js WebSocket server and room manager
+tests/                    Vitest unit tests and Playwright preview/smoke checks
+scripts/smoke.mjs         browser flow smoke test (requires dev:all)
 ```
 
-Because `src/shared` also runs on the server, movement, weapons, grenades and hit detection are identical online and offline. The server validates every input frame (rate limited and clamped) and owns health, scores, pickups and grenades.
+The shared simulation keeps movement, collision, weapons, grenades and hit detection consistent offline and online. The server validates input and owns health, scores, pickups and grenade outcomes.
 
-## Scripts
+## Checks and build
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm dev` | Vite dev server only |
-| `pnpm start:server` | Multiplayer server only (`PORT`, `ALLOWED_ORIGINS`, `MAX_ROOMS`, `MAX_PLAYERS_PER_ROOM`) |
-| `pnpm dev:all` | Both together |
-| `pnpm typecheck`, `pnpm test` | Type check and unit tests |
-| `pnpm smoke` | End-to-end browser test (needs `dev:all` running; set `SMOKE_URL` if not on port 3000) |
-| `pnpm build` | Production build into `dist/` |
+```powershell
+npx --yes pnpm@10.18.0 typecheck
+npx --yes pnpm@10.18.0 test
+npx --yes pnpm@10.18.0 build
+```
 
-## Hosting: Vercel plus a WebSocket host
+The unit suite covers arena, gameplay, protocol, rooms and preview behavior. `npx --yes pnpm@10.18.0 smoke` runs the Playwright browser flow and needs `dev:all` already running. For a non-default frontend port, set `SMOKE_URL` to that local address before running it.
 
-Vercel can host the **front end** (static files in `dist/`, configured by `vercel.json`). It cannot host the multiplayer server, because serverless functions cannot keep a long-lived WebSocket match loop. Deploy the two parts separately:
+## Deploy: Vercel frontend + WebSocket host
 
-1. Deploy the server to any Node host that supports WebSockets (Render via `render.yaml`, Railway, Fly.io or a VPS). Set `ALLOWED_ORIGINS` to your Vercel URL.
-2. On Vercel, import the `game` folder and set the environment variable `VITE_WS_URL=wss://<your-server-host>`.
-3. Practice Range works on Vercel without the server; online rooms need step 1.
+Vercel serves the static frontend; it does not host the long-running authoritative WebSocket match loop. Deploy the two parts separately:
 
-## Legal and art notes
+1. **Deploy the multiplayer server** to Render (using `render.yaml`) or another Node host that supports persistent WebSockets. Keep `PORT` assigned by the host. Set `ALLOWED_ORIGINS` to the exact Vercel origin, for example `https://max-militia.vercel.app`.
+2. **Deploy the frontend** to Vercel with `game/` as the Root Directory. `vercel.json` uses `pnpm build` and `dist/` output.
+3. Set the Vercel build-time variable `VITE_WS_URL` to the public WebSocket address, for example `wss://<service-name>.onrender.com`. It is a public URL, not a secret. Rebuild after setting it.
+4. Verify the Vercel site loads, then create/join a room to verify the browser can reach the WebSocket server. Practice mode does not require that service.
 
-All geometry is built from primitives, and all textures and sounds are generated in code. No assets from the original game are used. The reference documents in the parent folder describe the inspiration only.
+Render settings in `render.yaml`: Node 22, `pnpm install --frozen-lockfile`, `pnpm start:server`, health path `/health`; defaults are 20 rooms and six pilots per room. On Render's free plan, an idle service may sleep and take time to wake for the first connection.
 
-## Exact deployment settings
+The actual Vercel and WebSocket URLs have not been supplied yet, so `.env.example` keeps `VITE_WS_URL` blank. Do not replace it with production values until those URLs are known. Local defaults are `ws://<same-host>:8787`.
 
-**Game server (Render, from `render.yaml`)**
+## Art and project notes
 
-| Setting | Value |
-| --- | --- |
-| Root directory | `game` |
-| Build command | `corepack enable && pnpm install --frozen-lockfile` |
-| Start command | `pnpm start:server` |
-| Health check path | `/health` |
-| `ALLOWED_ORIGINS` | your Vercel URL, for example `https://max-militia.vercel.app` (comma separated for several) |
-| `MAX_ROOMS`, `MAX_PLAYERS_PER_ROOM` | optional, defaults 20 and 6 (hard cap 6) |
+All live interface copy is original. Runtime soldier, outfit, firearm, grenade, pickup and Outpost models use the owner's supplied GLBs; effects and sound remain procedural where no matching source asset exists. Supplied sources are kept unchanged; favicon and social-image derivatives are generated under `public/assets`.
 
-The public WebSocket URL is `wss://<service-name>.onrender.com` (Render terminates TLS for you). Free instances sleep when idle, so the first connection after a pause can take about a minute.
+The supplied `assets/loading.png` is displayed unchanged and visibly contains the embedded words “DOODLE ARMY” and “V1.0”. The owner should review whether to keep or cover that source-image text before a public release; the original file remains untouched.
 
-**Front end (Vercel)**
-
-| Setting | Value |
-| --- | --- |
-| Root directory | `game` |
-| Framework preset | Vite (detected from `vercel.json`) |
-| Build command | `pnpm exec vite build` |
-| Output directory | `dist` |
-| Environment variable | `VITE_WS_URL=wss://<service-name>.onrender.com` (build time, no secrets) |
-
-**Invite links.** In the lobby, "Copy invite link" copies `https://<your-vercel-host>/?room=ABCDE`. Opening it asks for a callsign, then shows the join screen with the code filled in.
-
-## Status
-
-Ready and verified locally (unit tests plus a two-browser Playwright run): callsign screen, customization with saved cosmetics, Skyspire map, practice range, server-authoritative rooms with invite links, team deathmatch with kill and time limits, results and return to lobby, six weapons with server-chosen random pickups, three grenade types, procedural sound with mute and volume.
-
-Needs an external step: deploying the server to a WebSocket host and the client to Vercel (accounts and URLs are yours; the configuration is included). Until `VITE_WS_URL` points to a public server, online rooms only work on your own network or machine.
-
-Known limitations: the `sound effects/` folder mentioned in the V2 brief was not present in the project, so audio is entirely original Web Audio synthesis (the mixer accepts WAV playback later, but none is shipped, and rights for any supplied clip must be confirmed first). Only Red vs Blue team deathmatch exists. Capacity is capped at 6 players per room and has not been load tested. Cosmetics are a compact starter set (see `src/data/avatar_slots.json`), not the full catalog from the reference files. Desktop keyboard and mouse only.
+The `maxmilitia/` Godot material in the parent project is not part of this Three.js browser build.
