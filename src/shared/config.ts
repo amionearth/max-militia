@@ -27,8 +27,8 @@ export const DEFAULT_CONFIG = {
     regenDelay: 0.8,
     /** Upward acceleration at the very start of a thrust (the "burst"). */
     burstAccel: 56,
-    /** Upward acceleration after holding for `burstSeconds`; a little below gravity so holding tapers off. */
-    sustainAccel: 21,
+    /** Upward acceleration after holding for `burstSeconds`; approximately cancels gravity during sustained ascent. */
+    sustainAccel: 26,
     burstSeconds: 0.5,
     /** Seconds of burst regained per second with the button released (quick taps keep the burst). */
     burstRecover: 1,

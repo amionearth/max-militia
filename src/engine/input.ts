@@ -4,7 +4,7 @@
  */
 export type Action =
   | 'jump' | 'sprint' | 'fire' | 'reload' | 'slot1' | 'slot2' | 'swap' | 'pause'
-  | 'throw' | 'gren1' | 'gren2' | 'gren3' | 'gcycle' | 'emote' | 'scoreboard'
+  | 'aim' | 'throw' | 'gren1' | 'gren2' | 'gren3' | 'gcycle' | 'emote' | 'scoreboard'
 export type InputMethod = 'keyboard' | 'gamepad'
 
 const KEY_BINDINGS: Record<Action, string[]> = {
@@ -23,12 +23,13 @@ const KEY_BINDINGS: Record<Action, string[]> = {
   gcycle: ['KeyQ'],
   emote: ['KeyV'],
   scoreboard: ['Tab'],
+  aim: [],
 }
 const MOVE_KEYS = { up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'] }
 // Standard gamepad mapping: A=0, B=1, X=2, Y=3, LB=4, RB=5, RT=7, Start=9, L3=10.
 const PAD_BINDINGS: Record<Action, number[]> = {
   jump: [0], sprint: [4, 10], fire: [7, 5], reload: [2], slot1: [], slot2: [], swap: [3], pause: [9],
-  throw: [6], gren1: [], gren2: [], gren3: [], gcycle: [1], emote: [13], scoreboard: [8],
+  throw: [6], aim: [], gren1: [], gren2: [], gren3: [], gcycle: [1], emote: [13], scoreboard: [8],
 }
 
 export class Input {
@@ -38,12 +39,14 @@ export class Input {
   readonly look = { x: 0, y: 0 }
   method: InputMethod = 'keyboard'
   sensitivity = 1
+  adsSensitivity = 0.75
   invertY = false
 
   private keys = new Set<string>()
   private held_ = new Set<Action>()
   private pressed_ = new Set<Action>()
   private mouseDown = false
+  private aimMouseDown = false
   private padPrev: boolean[] = []
   private listeners: Array<() => void> = []
 
@@ -64,15 +67,18 @@ export class Input {
       }
     })
     on(window, 'keyup', e => { this.keys.delete(e.code); if (e.code === 'Tab') e.preventDefault() })
-    on(window, 'blur', () => { this.keys.clear(); this.mouseDown = false })
+    on(window, 'blur', () => { this.keys.clear(); this.mouseDown = false; this.aimMouseDown = false; this.held_.delete('aim') })
+    const onLockChange = () => { if (document.pointerLockElement !== canvas) { this.mouseDown = false; this.aimMouseDown = false; this.held_.delete('aim') } }
+    document.addEventListener?.('pointerlockchange', onLockChange)
+    this.listeners.push(() => document.removeEventListener?.('pointerlockchange', onLockChange))
     on(window, 'mousedown', e => {
       if (document.pointerLockElement === canvas && e.button === 0) {
         this.mouseDown = true
         this.pressed_.add('fire')
       }
-      if (document.pointerLockElement === canvas && e.button === 2) this.pressed_.add('throw')
+      if (document.pointerLockElement === canvas && e.button === 2) this.aimMouseDown = true
     })
-    on(window, 'mouseup', e => { if (e.button === 0) this.mouseDown = false })
+    on(window, 'mouseup', e => { if (e.button === 0) this.mouseDown = false; if (e.button === 2) this.aimMouseDown = false })
     on(window, 'mousemove', e => {
       if (document.pointerLockElement !== canvas) return
       this.look.x += e.movementX * 0.0022
@@ -91,6 +97,8 @@ export class Input {
   unlockPointer(): void {
     if (document.pointerLockElement) document.exitPointerLock()
     this.mouseDown = false
+    this.aimMouseDown = false
+    this.held_.delete('aim')
   }
 
   /** Sample once per rendered frame. */
@@ -103,6 +111,7 @@ export class Input {
       if (k(codes)) this.held_.add(action)
     }
     if (this.mouseDown && document.pointerLockElement === this.canvas) this.held_.add('fire')
+    if (this.aimMouseDown && document.pointerLockElement === this.canvas) this.held_.add('aim')
     const pad = navigator.getGamepads?.().find(p => p && p.connected)
     if (pad) {
       const dead = (v: number) => (Math.abs(v) < 0.18 ? 0 : v)
@@ -136,7 +145,7 @@ export class Input {
 
   /** Consume the look delta with sensitivity/invert applied. */
   takeLook(): { x: number; y: number } {
-    const out = { x: this.look.x * this.sensitivity, y: this.look.y * this.sensitivity * (this.invertY ? -1 : 1) }
+    const out = { x: this.look.x * (this.held_.has('aim') ? this.adsSensitivity : this.sensitivity), y: this.look.y * (this.held_.has('aim') ? this.adsSensitivity : this.sensitivity) * (this.invertY ? -1 : 1) }
     this.look.x = 0
     this.look.y = 0
     return out
@@ -145,6 +154,8 @@ export class Input {
   /** Drop stale presses and look movement (menus, resume, respawn). */
   flush(): void {
     this.pressed_.clear()
+    this.held_.delete('aim')
+    this.aimMouseDown = false
     this.look.x = 0
     this.look.y = 0
   }
@@ -154,4 +165,3 @@ export class Input {
     this.listeners = []
   }
 }
-

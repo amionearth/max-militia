@@ -188,6 +188,10 @@ h2 { margin: 0; font-size: 40px; letter-spacing: 0.12em; }
 .dmg.on { animation: dmgfade 0.9s ease-out forwards; }
 @keyframes dmgfade { from { opacity: 1; } to { opacity: 0; } }
 .crosshair.shielded b { background: var(--cyan); }
+.crosshair.aiming i { opacity: .72; }
+.crosshair.aiming i:nth-child(1), .crosshair.aiming i:nth-child(2) { height: 7px; }
+.crosshair.sniper i { opacity: .92; box-shadow: 0 0 3px #000, 0 0 5px rgba(255,255,255,.55); }
+.crosshair.sniper b { width: 2px; height: 2px; background: #fff; }
 .grenades { display: flex; gap: 8px; }
 .gchip { display: grid; grid-template-columns: auto auto; align-items: center; gap: 2px 6px; padding: 5px 9px; background: rgba(15, 19, 13, 0.65); border: 2px solid rgba(255, 255, 255, 0.18); font-size: 11px; letter-spacing: 0.08em; min-width: 82px; }
 .gchip i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }

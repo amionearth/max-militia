@@ -63,6 +63,20 @@ export class CollisionWorld {
 
   moveBody(body: Body, halfWidth: number, height: number, dt: number): MoveResult {
     const result: MoveResult = { grounded: false, hitCeiling: false, hitWall: false, impact: 0 }
+    const steps = Math.max(1, Math.ceil(Math.max(Math.abs(body.vx), Math.abs(body.vy), Math.abs(body.vz)) * dt / Math.max(0.05, halfWidth * 0.5)))
+    const stepDt = dt / steps
+    for (let i = 0; i < steps; i++) {
+      const part = this.moveBodyStep(body, halfWidth, height, stepDt)
+      result.grounded ||= part.grounded
+      result.hitCeiling ||= part.hitCeiling
+      result.hitWall ||= part.hitWall
+      result.impact = Math.max(result.impact, part.impact)
+    }
+    return result
+  }
+
+  private moveBodyStep(body: Body, halfWidth: number, height: number, dt: number): MoveResult {
+    const result: MoveResult = { grounded: false, hitCeiling: false, hitWall: false, impact: 0 }
     const hx = halfWidth
 
     body.x += body.vx * dt
@@ -82,13 +96,18 @@ export class CollisionWorld {
     body.y += body.vy * dt
     for (const b of this.boxes) {
       if (!this.overlaps(body.x, body.y, body.z, hx, height, b)) continue
-      if (body.vy <= 0) {
+      const crossedTop = body.vy <= 0 && body.y >= b.maxY - Math.abs(body.vy * dt) - EPS
+      const crossedBottom = body.vy > 0 && body.y + height - body.vy * dt <= b.minY + EPS
+      if (crossedTop) {
         body.y = b.maxY
         result.grounded = true
         result.impact = Math.max(result.impact, -body.vy)
-      } else {
+      } else if (crossedBottom) {
         body.y = b.minY - height - EPS
         result.hitCeiling = true
+      } else {
+        // Side overlap during vertical motion: preserve the vertical path; horizontal resolution handles the wall.
+        continue
       }
       body.vy = 0
     }

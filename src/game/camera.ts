@@ -19,6 +19,8 @@ export class ThirdPersonCamera {
   private shake = 0
   private appliedFov = CONFIG.camera.fov
   private fieldOfView = CONFIG.camera.fov
+  private targetFov = CONFIG.camera.fov
+  private baseFov = CONFIG.camera.fov
   private initialised = false
 
   constructor(private readonly world: CollisionWorld) {}
@@ -28,12 +30,15 @@ export class ThirdPersonCamera {
   }
 
   setFieldOfView(value: number): void {
-    this.fieldOfView = THREE.MathUtils.clamp(value, 65, 110)
+    this.baseFov = THREE.MathUtils.clamp(value, 65, 110)
+    this.fieldOfView = this.baseFov
+    this.targetFov = this.baseFov
     this.camera.fov = this.fieldOfView
     this.appliedFov = this.fieldOfView
     this.camera.updateProjectionMatrix()
   }
 
+  setAimZoom(multiplier: number | null): void { this.targetFov = multiplier ? THREE.MathUtils.clamp(this.baseFov / multiplier, 24, 110) : this.baseFov }
   /** Snap to the target without smoothing (spawn / respawn). */
   reset(): void {
     this.initialised = false
@@ -80,7 +85,8 @@ export class ThirdPersonCamera {
 
     this.camera.position.copy(position)
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ')
-    if (this.appliedFov !== this.fieldOfView) {
+    this.fieldOfView += (this.targetFov - this.fieldOfView) * (1 - Math.exp(-12 * dt))
+    if (Math.abs(this.appliedFov - this.fieldOfView) > 0.01) {
       this.appliedFov = this.fieldOfView
       this.camera.fov = this.fieldOfView
       this.camera.updateProjectionMatrix()

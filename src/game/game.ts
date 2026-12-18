@@ -35,6 +35,7 @@ export type HudInfo = {
   reload: number
   /** Current aim cone in degrees (drives crosshair spread). */
   spread: number
+  aiming: boolean
   dead: boolean; respawn: number; deathReason: string; protect: boolean
   grenades: HudGrenade[]; grenadeSelected: number; grenadeCooldown: number
   pickupNear: string
@@ -128,6 +129,13 @@ export class Game {
   get camera(): THREE.PerspectiveCamera { return this.cam.camera }
   get online(): boolean { return this.session?.kind === 'online' }
   setFieldOfView(value: number): void { this.cam.setFieldOfView(value) }
+  setAiming(aim: boolean): void {
+    const s = this.session
+    const active = aim && this.mode === 'playing' && !!s && !s.info.dead
+    this.cam.setAimZoom(active ? s!.me.loadout.weapon.def.adsZoom : null)
+    this.aiming = active
+  }
+  private aiming = false
 
   // ---- modes ---------------------------------------------------------------------------------
   private buildLocker(): void {
@@ -692,7 +700,7 @@ export class Game {
     if (!s) {
       return {
         health: 100, maxHealth: 100, fuel: 100, maxFuel: 100, thrusting: false, fuelLocked: false, weapon: '', weaponId: '', ammo: 0, clip: 0,
-        reload: 0, spread: 0, dead: false, respawn: 0, deathReason: '', protect: false, grenades: [], grenadeSelected: 0, grenadeCooldown: 0,
+        reload: 0, spread: 0, aiming: false, dead: false, respawn: 0, deathReason: '', protect: false, grenades: [], grenadeSelected: 0, grenadeCooldown: 0,
         pickupNear: '', phase: 'live', timeLeft: 0, scores: [0, 0], killLimit: 0, practice: true, team: 0, ping: 0,
       }
     }
@@ -706,7 +714,7 @@ export class Game {
       fuel: me.jet.fuel, maxFuel: CONFIG.jetpack.maxFuel, thrusting: me.jet.thrusting, fuelLocked: me.jet.locked,
       weapon: def.name, weaponId: def.id, ammo: w.ammo, clip: def.clip,
       reload: me.loadout.reloading ? 1 - me.loadout.reloadLeft / def.reload : 0,
-      spread, dead: s.info.dead, respawn: Math.max(0, s.info.respawnLeft), deathReason: this.deathReason, protect: s.info.protect,
+      spread, aiming: this.aiming && !s.info.dead, dead: s.info.dead, respawn: Math.max(0, s.info.respawnLeft), deathReason: this.deathReason, protect: s.info.protect,
       grenades: GRENADE_KINDS.map((k, i) => ({ name: GRENADES[k].name, key: GRENADES[k].key, color: GRENADES[k].color, count: me.gren.count[i], max: GRENADES[k].maxCount })),
       grenadeSelected: me.gren.selected, grenadeCooldown: me.gren.cooldown,
       pickupNear: this.pickupNear,

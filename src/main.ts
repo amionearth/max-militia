@@ -87,6 +87,7 @@ async function boot(): Promise<void> {
     lockerDrag: dx => game?.lockerDrag(dx),
     preferences: p => {
       input.sensitivity = p.sensitivity
+      input.adsSensitivity = p.adsSensitivity
       input.invertY = p.invertY
       audio.setVolume(p.volume, p.muted)
       renderer?.applyQuality(p.quality)
@@ -186,6 +187,7 @@ async function boot(): Promise<void> {
       loop.paused = g.mode === 'paused' && !g.online
       // Leaving the locker through the menu buttons restores the title camera.
       if (g.mode === 'locker' && ui.screen !== 'locker') g.showTitle()
+      g.setAiming(input.held('aim'))
       g.render(alpha, frameSeconds)
       if (g.mode === 'playing' || g.mode === 'paused' || g.mode === 'results') {
         ui.updateHud(g.hud())

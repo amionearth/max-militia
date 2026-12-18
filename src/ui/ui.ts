@@ -48,7 +48,7 @@ const CONTROLS: [string, string][] = [
   ['1 / 2 / wheel', 'Switch weapon'], ['G', 'Throw grenade'], ['3 / 4 / 5 / Q', 'Pick grenade type'],
   ['V', 'Emote'], ['Tab (hold)', 'Scoreboard'], ['H', 'Toggle this help'], ['Esc / P', 'Pause'],
 ]
-const HINT = 'WASD move · LMB fire · RMB/G throw · 3 4 5 / Q type · Space jet · R reload · 1 2 wheel weapon · V emote · Tab scores · H help · Esc pause'
+const HINT = 'WASD move · LMB fire · RMB aim · G throw · 3 4 5 / Q type · Space jet · R reload · 1 2 wheel weapon · V emote · Tab scores · H help · Esc pause'
 const LOCKER_CATEGORIES: Array<{ id: string; label: string; slots: CosmeticSlot[] }> = [
   { id: 'face', label: 'FACE', slots: ['face'] },
   { id: 'head', label: 'HEAD', slots: ['head'] },
@@ -802,7 +802,9 @@ export class Ui {
     this.els.reloadFill.style.transform = `scaleX(${h.reload})`
     this.els.reloadText.textContent = h.reload > 0 ? 'RELOADING' : h.ammo === 0 ? 'EMPTY · PRESS R' : ''
     this.els.reloadText.classList.toggle('on', h.reload > 0 || h.ammo === 0)
-    this.els.crosshair.style.setProperty('--gap', `${(5 + h.spread * 6).toFixed(1)}px`)
+    this.els.crosshair.style.setProperty('--gap', `${(h.aiming ? 2 : 5 + h.spread * 6).toFixed(1)}px`)
+    this.els.crosshair.classList.toggle('aiming', h.aiming)
+    this.els.crosshair.classList.toggle('sniper', h.aiming && h.weaponId === 'sniper')
     this.els.crosshair.classList.toggle('shielded', h.protect)
     if (h.dead) this.els.respawnTime.textContent = String(Math.ceil(h.respawn))
     this.els.pickupHint.textContent = h.pickupNear ? `Walk over to grab ${h.pickupNear}` : ''

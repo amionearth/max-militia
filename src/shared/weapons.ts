@@ -23,6 +23,8 @@ export type WeaponDef = {
   spread: number
   spreadMove: number
   spreadAir: number
+  /** Visual-only ADS field-of-view multiplier; does not change authoritative accuracy. */
+  adsZoom: number
   shake: number
   tracer: string
   sound: string
